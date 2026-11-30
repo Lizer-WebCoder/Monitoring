@@ -9415,6 +9415,9 @@ body.dark header .stat.stat-warn .lbl{
       <option value="walkin">Walk-in only</option>
       <option value="profiling">Profiling only</option>
     </select>
+    <select id="filterSite" title="Show only one site / mobile so you do not encode on the wrong group">
+      <option value="">All sites</option>
+    </select>
     <select id="filterDup" title="Show only records that share a PhilHealth ID with another patient">
       <option value="">All records</option>
       <option value="dup-only">Duplicates only</option>
@@ -11755,6 +11758,18 @@ function renderAll(){
     if(ta !== tb) return (order[ta]||0) - (order[tb]||0);
     return a.localeCompare(b);
   });
+  // Populate site/mobile focus picker (all candidates for this month/type), then optionally narrow to one
+  try{
+    if(typeof populateSiteFilter === 'function') populateSiteFilter(teamsToShow);
+  }catch(e){}
+  const siteFilter = (document.getElementById('filterSite') || {}).value || '';
+  if(siteFilter){
+    teamsToShow = teamsToShow.filter(t => t === siteFilter);
+    // Auto-expand the focused site so patients are visible immediately
+    if(teamsToShow.length){
+      try{ expandedTeams.add(siteFilter); }catch(e){}
+    }
+  }
 
   groupsContainer.innerHTML = '';
   if(teamsToShow.length === 0){
@@ -12171,6 +12186,31 @@ const ICON_PATHS = {
 };
 function icon(name, size=15, extraStyle=''){
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;${extraStyle}">${ICON_PATHS[name]||''}</svg>`;
+}
+
+function populateSiteFilter(teamsForPicker){
+  const sel = document.getElementById('filterSite');
+  if(!sel) return;
+  const prev = sel.value || '';
+  let saved = '';
+  try{ saved = sessionStorage.getItem('dr_care_focus_site') || ''; }catch(e){}
+  const list = (teamsForPicker || []).slice();
+  const mobiles = list.filter(t => (typeof getTeamType==='function' ? getTeamType(t) : 'mobile') === 'mobile');
+  const walkins = list.filter(t => (typeof getTeamType==='function' ? getTeamType(t) : '') === 'walkin');
+  const profiling = list.filter(t => (typeof getTeamType==='function' ? getTeamType(t) : '') === 'profiling');
+  let html = '<option value="">All sites</option>';
+  function opts(arr){ return arr.map(t => '<option value="'+escapeAttr(t)+'">'+escapeHtml(t)+'</option>').join(''); }
+  if(mobiles.length) html += '<optgroup label="Mobile">'+opts(mobiles)+'</optgroup>';
+  if(walkins.length) html += '<optgroup label="Walk-in">'+opts(walkins)+'</optgroup>';
+  if(profiling.length) html += '<optgroup label="Profiling">'+opts(profiling)+'</optgroup>';
+  if(!mobiles.length && !walkins.length && !profiling.length && list.length){
+    html += opts(list);
+  }
+  sel.innerHTML = html;
+  // Keep selection if still valid
+  const prefer = prev || saved;
+  if(prefer && list.includes(prefer)) sel.value = prefer;
+  else sel.value = '';
 }
 
 function populateTeamSelect(teams){
@@ -13018,7 +13058,8 @@ function openModal(id, presetTeam){
   populateTeamSelect(getTeams().length ? getTeams() : ["Mobile Staff — Site A"]);
   document.getElementById('f_name').value = p ? (p.name || '') : '';
   document.getElementById('f_phid').value = p ? (p.phid || '') : '';
-  const teamVal = p ? (p.team || '') : (presetTeam || getTeams()[0] || '');
+  const focusedSite = (document.getElementById('filterSite') || {}).value || '';
+  const teamVal = p ? (p.team || '') : (presetTeam || focusedSite || getTeams()[0] || '');
   const teamSel = document.getElementById('f_team');
   if(teamSel){
     if(teamVal && ![...teamSel.options].some(o => o.value === teamVal)){
@@ -13398,6 +13439,16 @@ document.getElementById('filterStatus').addEventListener('change', renderAll);
 document.getElementById('filterBenefit').addEventListener('change', renderAll);
 document.getElementById('filterDup').addEventListener('change', renderAll);
 if(document.getElementById('filterType')) document.getElementById('filterType').addEventListener('change', renderAll);
+if(document.getElementById('filterSite')){
+  document.getElementById('filterSite').addEventListener('change', ()=>{
+    const v = document.getElementById('filterSite').value || '';
+    try{
+      if(v) sessionStorage.setItem('dr_care_focus_site', v);
+      else sessionStorage.removeItem('dr_care_focus_site');
+    }catch(e){}
+    renderAll();
+  });
+}
 const monthFilterEl = document.getElementById('monthFilter');
 monthFilterEl.value = new Date().toISOString().slice(0,7);
 monthFilterEl.addEventListener('change', ()=>{
@@ -18331,6 +18382,16 @@ function printMcaPackets(ids){
     max-width: none !important;
     flex: 1 1 100% !important;
   }
+}
+
+#filterSite{
+  min-width: 180px;
+  max-width: min(320px, 100%);
+  font-weight: 600;
+}
+#filterSite:not([value=""]),
+#filterSite option:checked{
+  /* value attr not live for select; use class via JS optional */
 }
 </style>
 </head>
