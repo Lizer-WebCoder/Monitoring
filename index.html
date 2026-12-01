@@ -9436,7 +9436,7 @@ body.dark header .stat.stat-warn .lbl{
 }
 
 
-/* ========== PomDoc Assistant — refined UI ========== */
+/* ========== Doc Pom Assistant — refined UI ========== */
 #drcareAssistFab{
   position: fixed !important;
   right: 20px !important;
@@ -9709,6 +9709,28 @@ body.dark .drcare-assist-foot input{
   justify-content: center !important;
   font-size: 12px !important;
   line-height: 1 !important;
+}
+
+
+/* Doc Pom mascot — sharp & larger */
+#drcareAssistFab{
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(165deg, #0f766e 0%, #0d9488 100%) !important;
+  box-shadow: 0 12px 28px rgba(15, 118, 110, 0.4) !important;
+  image-rendering: auto !important;
+}
+#drcareAssistFab .docpom-svg{
+  width: 50px !important;
+  height: 50px !important;
+  display: block !important;
+  shape-rendering: geometricPrecision !important;
+  /* no blurry filters */
+  filter: none !important;
+}
+#drcareAssistFab:hover{
+  transform: translateY(-3px) scale(1.04) !important;
 }
 
 </style>
@@ -20109,44 +20131,44 @@ function showSwUpdateToast(reg){
 
 </script>
 
-<button type="button" id="drcareAssistFab" title="Ask DR CARE about this roster" aria-label="Open DR CARE Assistant">
-  <span class="drcare-mascot" aria-hidden="true">
-    <svg class="drcare-mascot-svg" viewBox="0 0 64 64" width="40" height="40">
-      <!-- green lab coat body -->
-      <ellipse class="mascot-coat" cx="32" cy="48" rx="18" ry="12" fill="#0f766e"/>
-      <path class="mascot-coat-front" d="M20 42 Q32 38 44 42 L42 56 Q32 60 22 56 Z" fill="#14b8a6"/>
-      <!-- fluffy head -->
-      <circle class="mascot-head" cx="32" cy="28" r="16" fill="#f0b27a"/>
-      <!-- ears -->
-      <ellipse class="mascot-ear-l" cx="18" cy="18" rx="7" ry="10" fill="#e8a066" transform="rotate(-20 18 18)"/>
-      <ellipse class="mascot-ear-r" cx="46" cy="18" rx="7" ry="10" fill="#e8a066" transform="rotate(20 46 18)"/>
-      <ellipse cx="18" cy="18" rx="3.5" ry="5" fill="#f5c9a0" transform="rotate(-20 18 18)"/>
-      <ellipse cx="46" cy="18" rx="3.5" ry="5" fill="#f5c9a0" transform="rotate(20 46 18)"/>
-      <!-- face fluff cheeks -->
-      <circle cx="22" cy="32" r="5" fill="#f5c9a0" opacity=".9"/>
-      <circle cx="42" cy="32" r="5" fill="#f5c9a0" opacity=".9"/>
-      <!-- eyes -->
-      <g class="mascot-eyes">
-        <circle cx="26" cy="27" r="2.4" fill="#1e293b"/>
-        <circle cx="38" cy="27" r="2.4" fill="#1e293b"/>
-        <circle cx="26.7" cy="26.3" r="0.8" fill="#fff"/>
-        <circle cx="38.7" cy="26.3" r="0.8" fill="#fff"/>
-      </g>
-      <!-- nose + smile -->
-      <ellipse cx="32" cy="32" rx="2.2" ry="1.6" fill="#1e293b"/>
-      <path d="M28 35 Q32 38 36 35" stroke="#1e293b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <!-- stethoscope -->
-      <path class="mascot-steth" d="M24 44 Q20 50 24 54" stroke="#334155" stroke-width="1.5" fill="none"/>
-      <circle cx="24" cy="55" r="2.2" fill="#14b8a6" stroke="#334155" stroke-width="1"/>
-      <!-- coat collar highlight -->
-      <path d="M26 42 L32 46 L38 42" stroke="#ecfdf5" stroke-width="1.2" fill="none" opacity=".5"/>
-    </svg>
-  </span>
+<button type="button" id="drcareAssistFab" title="Doc Pom — DR CARE Assistant" aria-label="Open Doc Pom assistant">
+  <svg class="docpom-svg" viewBox="0 0 80 80" width="48" height="48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- lab coat -->
+    <ellipse cx="40" cy="64" rx="22" ry="14" fill="#0f766e"/>
+    <path d="M24 54c4-6 12-9 16-9s12 3 16 9v16c-4 4-12 6-16 6s-12-2-16-6V54z" fill="#14b8a6"/>
+    <path d="M32 54l8 6 8-6" stroke="#ecfdf5" stroke-width="1.5" fill="none" opacity="0.55"/>
+    <!-- fluffy pom body fluff under head -->
+    <ellipse cx="40" cy="48" rx="14" ry="8" fill="#f2b07a"/>
+    <!-- ears (pointy pom) -->
+    <path d="M22 34 L14 12 L30 26 Z" fill="#e89b5c"/>
+    <path d="M58 34 L66 12 L50 26 Z" fill="#e89b5c"/>
+    <path d="M22 32 L17 18 L28 27 Z" fill="#f7c49a"/>
+    <path d="M58 32 L63 18 L52 27 Z" fill="#f7c49a"/>
+    <!-- head -->
+    <circle cx="40" cy="34" r="18" fill="#f0a86e"/>
+    <!-- cheek fluff -->
+    <circle cx="26" cy="38" r="7" fill="#f7c49a"/>
+    <circle cx="54" cy="38" r="7" fill="#f7c49a"/>
+    <!-- forehead fluff tuft -->
+    <ellipse cx="40" cy="20" rx="8" ry="6" fill="#f7c49a"/>
+    <!-- eyes (clear, sharp) -->
+    <circle cx="33" cy="33" r="3.2" fill="#1e293b"/>
+    <circle cx="47" cy="33" r="3.2" fill="#1e293b"/>
+    <circle cx="34" cy="32" r="1.1" fill="#fff"/>
+    <circle cx="48" cy="32" r="1.1" fill="#fff"/>
+    <!-- nose -->
+    <ellipse cx="40" cy="39" rx="3" ry="2.2" fill="#1e293b"/>
+    <!-- smile -->
+    <path d="M35 43 Q40 47 45 43" stroke="#1e293b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <!-- stethoscope -->
+    <path d="M30 58 Q26 64 30 68" stroke="#334155" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="69" r="3" fill="#5eead4" stroke="#334155" stroke-width="1.2"/>
+  </svg>
 </button>
 <div id="drcareAssistPanel" aria-live="polite">
   <div class="drcare-assist-head">
     <div>
-      <h3><span class="drcare-mascot-inline" aria-hidden="true">🐶</span> PomDoc</h3>
+      <h3><span class="drcare-mascot-inline" aria-hidden="true">🐶</span> Doc Pom</h3>
       <div class="sub">Help &amp; roster answers · current filter only</div>
     </div>
     <button type="button" id="drcareAssistClose" title="Close" aria-label="Close">✕</button>
