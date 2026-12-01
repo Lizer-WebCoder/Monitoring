@@ -9618,7 +9618,8 @@ body.dark header .stat.stat-warn .lbl{
         <select id="f_encodedBy"></select>
         <div class="field-hint">Who encoded this patient. Manage extra names via <b>Users</b> (admin).</div>
       </div>
-      <div>
+      <!-- Hidden: claim/date fields still in DOM for save defaults (not shown in form) -->
+      <div style="display:none" aria-hidden="true">
         <label>Status of claim</label>
         <select id="f_claim">
           <option value="pending">Pending</option>
@@ -9626,16 +9627,10 @@ body.dark header .stat.stat-warn .lbl{
           <option value="t2">T2 Submitted</option>
           <option value="missed24">Missed 24h</option>
         </select>
-      </div>
-      <div>
         <label>Date encoded</label>
         <input type="date" id="f_dateEncoded">
-      </div>
-      <div>
         <label>T1 submitted date</label>
         <input type="date" id="f_dateT1">
-      </div>
-      <div>
         <label>T2 submitted date</label>
         <input type="date" id="f_dateT2">
       </div>
