@@ -9435,6 +9435,282 @@ body.dark header .stat.stat-warn .lbl{
   50% { opacity: 0.85; }
 }
 
+
+/* ========== PomDoc Assistant — refined UI ========== */
+#drcareAssistFab{
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  z-index: 9000 !important;
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255,255,255,0.18) !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: linear-gradient(160deg, #0f766e 0%, #0d9488 55%, #115e59 100%) !important;
+  box-shadow:
+    0 10px 28px rgba(15, 118, 110, 0.35),
+    0 2px 6px rgba(15, 23, 42, 0.12) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform .18s ease, box-shadow .18s ease !important;
+  overflow: visible !important;
+}
+#drcareAssistFab:hover{
+  transform: translateY(-2px) scale(1.03) !important;
+  box-shadow: 0 14px 32px rgba(15, 118, 110, 0.42) !important;
+}
+#drcareAssistFab:active{ transform: translateY(0) scale(0.98) !important; }
+#drcareAssistFab .drcare-mascot{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  animation: pomdoc-bob 2.8s ease-in-out infinite !important;
+  transform-origin: 50% 85% !important;
+}
+#drcareAssistFab .drcare-mascot-svg{
+  width: 36px !important;
+  height: 36px !important;
+  display: block !important;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.12)) !important;
+}
+#drcareAssistFab .mascot-eyes{
+  animation: pomdoc-blink 3.6s ease-in-out infinite !important;
+  transform-origin: 32px 27px !important;
+}
+@keyframes pomdoc-bob{
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes pomdoc-blink{
+  0%, 44%, 50%, 100% { transform: scaleY(1); }
+  47% { transform: scaleY(0.1); }
+}
+
+#drcareAssistPanel{
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 86px !important;
+  z-index: 9001 !important;
+  width: min(380px, calc(100vw - 28px)) !important;
+  height: min(560px, calc(100vh - 110px)) !important;
+  display: none !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  box-shadow:
+    0 24px 64px rgba(15, 23, 42, 0.18),
+    0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif !important;
+}
+#drcareAssistPanel.open{ display: flex !important; }
+body.dark #drcareAssistPanel{
+  background: #0b1220 !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+.drcare-assist-head{
+  flex: none !important;
+  padding: 14px 16px 12px !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  background: linear-gradient(180deg, rgba(15, 118, 110, 0.08), transparent) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+}
+body.dark .drcare-assist-head{
+  background: linear-gradient(180deg, rgba(20, 184, 166, 0.1), transparent) !important;
+  border-bottom-color: rgba(148, 163, 184, 0.1) !important;
+}
+.drcare-assist-head h3{
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: inherit !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.drcare-assist-head .sub{
+  margin-top: 3px !important;
+  font-size: 11.5px !important;
+  line-height: 1.35 !important;
+  color: #64748b !important;
+  font-weight: 500 !important;
+}
+body.dark .drcare-assist-head .sub{ color: #94a3b8 !important; }
+#drcareAssistClose{
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  background: rgba(15, 23, 42, 0.04) !important;
+  color: #64748b !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#drcareAssistClose:hover{
+  background: rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+body.dark #drcareAssistClose{
+  background: rgba(148, 163, 184, 0.08) !important;
+  color: #94a3b8 !important;
+}
+
+.drcare-assist-chips{
+  flex: none !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  padding: 10px 14px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05) !important;
+}
+.drcare-assist-chips::-webkit-scrollbar{ display: none !important; }
+.drcare-assist-chips button{
+  flex: none !important;
+  border: 1px solid rgba(15, 118, 110, 0.18) !important;
+  background: #fff !important;
+  color: #0f766e !important;
+  border-radius: 999px !important;
+  padding: 6px 11px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: background .15s ease, border-color .15s ease !important;
+}
+.drcare-assist-chips button:hover{
+  background: rgba(15, 118, 110, 0.08) !important;
+  border-color: rgba(15, 118, 110, 0.35) !important;
+}
+body.dark .drcare-assist-chips button{
+  background: rgba(15, 23, 42, 0.5) !important;
+  color: #5eead4 !important;
+  border-color: rgba(45, 212, 191, 0.2) !important;
+}
+
+.drcare-assist-msgs{
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 14px 14px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  background: transparent !important;
+}
+.drcare-assist-bubble{
+  max-width: 88% !important;
+  padding: 10px 13px !important;
+  border-radius: 14px !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  letter-spacing: -0.01em !important;
+}
+.drcare-assist-bubble.bot{
+  align-self: flex-start !important;
+  background: #fff !important;
+  color: #1e293b !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  border-bottom-left-radius: 5px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+body.dark .drcare-assist-bubble.bot{
+  background: #111827 !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.1) !important;
+}
+.drcare-assist-bubble.user{
+  align-self: flex-end !important;
+  background: #0f766e !important;
+  color: #ecfdf5 !important;
+  border: none !important;
+  border-bottom-right-radius: 5px !important;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25) !important;
+}
+
+.drcare-assist-foot{
+  flex: none !important;
+  display: flex !important;
+  gap: 8px !important;
+  padding: 12px 14px 14px !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+  background: rgba(255,255,255,0.72) !important;
+  backdrop-filter: blur(8px) !important;
+}
+body.dark .drcare-assist-foot{
+  background: rgba(11, 18, 32, 0.85) !important;
+  border-top-color: rgba(148, 163, 184, 0.1) !important;
+}
+.drcare-assist-foot input{
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  background: #fff !important;
+  color: #0f172a !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.drcare-assist-foot input:focus{
+  border-color: rgba(15, 118, 110, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
+}
+body.dark .drcare-assist-foot input{
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.15) !important;
+}
+.drcare-assist-foot button#drcareAssistSend{
+  flex: none !important;
+  height: 42px !important;
+  padding: 0 16px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background: #0f766e !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  letter-spacing: -0.01em !important;
+}
+.drcare-assist-foot button#drcareAssistSend:hover{
+  background: #0d9488 !important;
+}
+
+.drcare-mascot-inline{
+  display: inline-flex !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 7px !important;
+  background: linear-gradient(145deg, #0f766e, #14b8a6) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
 </style>
 </head>
 <body>
@@ -19808,7 +20084,7 @@ function showSwUpdateToast(reg){
       panel.classList.toggle('open');
       if(panel.classList.contains('open') && !panel.dataset.welcomed){
         panel.dataset.welcomed = '1';
-        addBubble('bot', 'Ask me anything about DR CARE — buttons, how to encode, sync, users, or roster numbers.\n\nExamples:\n• How to use this system?\n• What does Sync now do?\n• What does the ⋯ button do?\n• How many pending claims?');
+        addBubble('bot', 'Hi — I can explain DR CARE features or answer questions about the current roster.\n\nTry “How to use this system?” or “How many pending claims?”');
       }
       if(panel.classList.contains('open')) setTimeout(()=>input&&input.focus(), 50);
     });
@@ -19822,17 +20098,7 @@ function showSwUpdateToast(reg){
       if(b) ask(b.getAttribute('data-q'));
     });
     // richer chips if present
-    const chips = document.getElementById('drcareAssistChips');
-    if(chips && !chips.dataset.expanded){
-      chips.dataset.expanded = '1';
-      [['How to use this system?','How to use'],['What does Sync now do?','Sync'],['What does the ⋯ button do?','⋯ menu']].forEach(function(pair){
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.setAttribute('data-q', pair[0]);
-        b.textContent = pair[1];
-        chips.appendChild(b);
-      });
-    }
+    /* chips defined in HTML */
     console.log('[drcare] system assistant ready (with memory)');
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
@@ -19880,18 +20146,17 @@ function showSwUpdateToast(reg){
 <div id="drcareAssistPanel" aria-live="polite">
   <div class="drcare-assist-head">
     <div>
-      <h3 style="display:flex;align-items:center;gap:8px;">
-        <span class="drcare-mascot-inline" aria-hidden="true">🐶🩺</span> DR CARE Assistant
-      </h3>
-      <div class="sub">Pom Doc — answers only from this system &amp; current roster data</div>
+      <h3><span class="drcare-mascot-inline" aria-hidden="true">🐶</span> PomDoc</h3>
+      <div class="sub">Help &amp; roster answers · current filter only</div>
     </div>
-    <button type="button" class="btn btn-ghost btn-sm" id="drcareAssistClose" title="Close">✕</button>
+    <button type="button" id="drcareAssistClose" title="Close" aria-label="Close">✕</button>
   </div>
   <div class="drcare-assist-chips" id="drcareAssistChips">
-    <button type="button" data-q="How many patients total?">Total patients</button>
+    <button type="button" data-q="How to use this system?">Guide</button>
+    <button type="button" data-q="How many patients total?">Totals</button>
+    <button type="button" data-q="How many pending claims?">Pending</button>
     <button type="button" data-q="Which sites have duplicates?">Duplicates</button>
-    <button type="button" data-q="How many pending claims?">Pending claims</button>
-    <button type="button" data-q="What can you help with?">Help</button>
+    <button type="button" data-q="What does Sync now do?">Sync</button>
   </div>
   <div class="drcare-assist-msgs" id="drcareAssistMsgs"></div>
   <div class="drcare-assist-foot">
