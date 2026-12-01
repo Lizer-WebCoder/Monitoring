@@ -9292,6 +9292,23 @@ body.dark header .stat.stat-warn .lbl{
 <div id="scaleWarnBanner" style="display:none;position:sticky;top:0;z-index:39;background:#e4edf5;color:#2f5f8a;font-size:12px;font-weight:600;text-align:center;padding:6px 10px;">Large roster — use a month filter and keep page size at 20–50 for best speed. <button type="button" id="scaleWarnDismiss" style="margin-left:8px;font-size:11px;cursor:pointer;">Dismiss</button></div>
 
 <!-- ============ LOGIN OVERLAY ============ -->
+
+<!-- Password recovery (from email link) -->
+<div class="modal-backdrop" id="recoveryBackdrop">
+  <div class="modal" style="max-width:420px;" role="dialog" aria-labelledby="recoveryTitle">
+    <h3 id="recoveryTitle">Set new password</h3>
+    <p class="modal-sub">You opened a password reset link. Choose a new password for your DR CARE account.</p>
+    <label for="recoveryPass">New password</label>
+    <input type="password" id="recoveryPass" autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+    <label for="recoveryPass2" style="margin-top:8px;display:block;">Confirm password</label>
+    <input type="password" id="recoveryPass2" autocomplete="new-password" minlength="6" placeholder="Repeat password">
+    <div id="recoveryErr" class="login-err" style="display:none;margin-top:8px;"></div>
+    <div class="modal-actions" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" id="recoverySaveBtn">Save password</button>
+    </div>
+  </div>
+</div>
+
 <div id="loginOverlay">
   <div class="login-bg" aria-hidden="true">
     <div class="iso-base"></div>
@@ -11878,7 +11895,6 @@ function renderAll(){
         <div class="team-head-bottom" onclick="event.stopPropagation()">
           <div class="team-local-search">
             <input type="search" class="team-search-input" data-team-search="${escapeAttr(team)}" placeholder="Search this site — name, PhilHealth ID, notes…" value="${escapeAttr(teamSearchQueries[team] || '')}" autocomplete="off" aria-label="Search patients in ${escapeAttr(team)}">
-            ${teamQ ? `<button type="button" class="team-search-clear" data-team-search-clear="${escapeAttr(team)}" title="Clear site search">×</button>` : ''}
           </div>
           <div class="handoff-box"><input type="text" data-handoff="${escapeAttr(team)}" placeholder="Handoff note for next shift…" value="${escapeAttr(getHandoff(team))}"></div>
           ${typeof teamChecklistHtml === 'function' ? teamChecklistHtml(team) : ''}
@@ -15827,11 +15843,13 @@ async function renderAdminUsers(){
           <select class="admin-role-select" data-uid="${u.id}" ${isSelf ? 'disabled' : ''} style="font-size:12px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);">
             ${roleOptions(u.role || 'encoder')}
           </select>
+          ${u.email ? `<button type="button" class="btn btn-ghost btn-sm admin-reset-pw" data-uid="${u.id}" data-email="${escapeAttr(u.email)}" data-name="${escapeAttr(u.full_name || u.email)}" title="Send a password reset link to this user's email">Reset password</button>` : ''}
         </div>
       </div>`;
     }).join('')}
     <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5;">
       <b>Approve login</b> = user can sign in. Uncheck to revoke access.<br>
+      <b>Reset password</b> = emails a secure link so the user can set a new password (they must open their inbox).<br>
       <b>Online</b> = active in the last 3 minutes. Roles: <b>admin</b> full access · <b>encoder</b> add/edit · <b>viewer</b> read-only.
     </p>
   `;
@@ -15879,9 +15897,96 @@ async function renderAdminUsers(){
       }
     });
   });
+
+  body.querySelectorAll('.admin-reset-pw').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const email = (btn.dataset.email || '').trim();
+      const name = btn.dataset.name || email;
+      if(!email){ alert('No email on this account.'); return; }
+      if(!confirm('Send a password reset link to\n' + name + '\n(' + email + ')?\n\nThey must open the email and choose a new password.')) return;
+      btn.disabled = true;
+      const prev = btn.textContent;
+      btn.textContent = 'Sending…';
+      try{
+        const redirectTo = (location.origin + location.pathname).replace(/\/$/, '/') || location.href.split('#')[0];
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+        if(error) throw error;
+        setSyncStatus('Reset email sent to ' + email, '');
+        alert('Password reset email sent to ' + email + '.\n\nAsk them to check inbox (and spam), open the link, then set a new password.');
+      }catch(e){
+        console.error(e);
+        alert('Could not send reset email: ' + (e.message || e));
+      }finally{
+        btn.disabled = false;
+        btn.textContent = prev;
+      }
+    });
+  });
 }
 
 /* ---------------- Auth ---------------- */
+
+/* ---- Password recovery from email link ---- */
+(function wirePasswordRecovery(){
+  const backdrop = document.getElementById('recoveryBackdrop');
+  const passEl = document.getElementById('recoveryPass');
+  const pass2El = document.getElementById('recoveryPass2');
+  const errEl = document.getElementById('recoveryErr');
+  const saveBtn = document.getElementById('recoverySaveBtn');
+  if(!backdrop || !saveBtn || !sb) return;
+
+  function showRecovery(){
+    backdrop.classList.add('open');
+    if(passEl){ passEl.value = ''; passEl.focus(); }
+    if(pass2El) pass2El.value = '';
+    if(errEl){ errEl.style.display = 'none'; errEl.textContent = ''; }
+  }
+  function hideRecovery(){ backdrop.classList.remove('open'); }
+
+  async function applyNewPassword(){
+    const p1 = (passEl && passEl.value) || '';
+    const p2 = (pass2El && pass2El.value) || '';
+    if(p1.length < 6){
+      if(errEl){ errEl.style.display = 'block'; errEl.textContent = 'Password must be at least 6 characters.'; }
+      return;
+    }
+    if(p1 !== p2){
+      if(errEl){ errEl.style.display = 'block'; errEl.textContent = 'Passwords do not match.'; }
+      return;
+    }
+    saveBtn.disabled = true;
+    try{
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if(error) throw error;
+      hideRecovery();
+      alert('Password updated. You can sign in with the new password.');
+      try{ history.replaceState({}, document.title, location.pathname + location.search); }catch(e){}
+    }catch(e){
+      console.error(e);
+      if(errEl){ errEl.style.display = 'block'; errEl.textContent = e.message || 'Could not update password.'; }
+    }finally{
+      saveBtn.disabled = false;
+    }
+  }
+  saveBtn.addEventListener('click', applyNewPassword);
+  [passEl, pass2El].forEach(el => el && el.addEventListener('keydown', e => { if(e.key === 'Enter') applyNewPassword(); }));
+
+  try{
+    sb.auth.onAuthStateChange((event) => {
+      if(event === 'PASSWORD_RECOVERY') showRecovery();
+    });
+  }catch(e){ console.warn('recovery listener', e); }
+
+  // Hash/query from Supabase recovery links
+  try{
+    const hash = location.hash || '';
+    const search = location.search || '';
+    if(/type=recovery/i.test(hash) || /type=recovery/i.test(search)){
+      showRecovery();
+    }
+  }catch(e){}
+})();
+
 const loginOverlay = document.getElementById('loginOverlay');
 const loginErr = document.getElementById('loginErr');
 const whoAmI = document.getElementById('whoAmI');
@@ -18339,7 +18444,7 @@ function printMcaPackets(ids){
   width: 100% !important;
   height: 30px !important;
   min-height: 30px !important;
-  padding: 0 28px 0 10px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   border-radius: 8px !important;
   border: 1px solid var(--line) !important;
@@ -18354,7 +18459,8 @@ function printMcaPackets(ids){
   border-color: var(--teal) !important;
   box-shadow: 0 0 0 3px rgba(20,82,74,0.12) !important;
 }
-.team-head-bottom .team-search-clear{
+.team-head-bottom .team-search-clear{ display:none !important; /* native type=search clear is enough */
+
   position: absolute !important;
   right: 4px !important;
   top: 50% !important;
