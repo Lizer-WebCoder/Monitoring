@@ -7934,6 +7934,20 @@ body.dark .ux-row-panel .ux-menu-item:hover {
   color: #dc2626 !important;
 }
 
+/* Action ⋯ always clickable */
+td.row-actions, td.row-actions * {
+  pointer-events: auto !important;
+}
+.icon-btn.ux-row-toggle {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 5 !important;
+  position: relative !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+}
+
+
 
 /* MCA file attachment card */
 .mca-file-card{
@@ -12146,8 +12160,8 @@ function rowHtml(p){
       <td style="text-align:center"><input type="checkbox" data-field="medicine" ${p.medicine?'checked':''}></td>
       <td class="row-actions">
         <div class="row-actions-inner ux-row-menu">
-          <button type="button" class="icon-btn ux-row-toggle" data-row-menu="${p.id}" title="Actions" aria-haspopup="true">⋯</button>
-          <div class="ux-row-panel" hidden data-row-panel="${p.id}">
+          <button type="button" class="icon-btn ux-row-toggle" data-row-menu="${p.id}" title="Actions" aria-haspopup="true" aria-expanded="false" onclick="event.preventDefault();event.stopPropagation();if(window.__drcareOpenRowMenu)window.__drcareOpenRowMenu(this);">⋯</button>
+          <div class="ux-row-panel" hidden data-row-panel="${p.id}" role="menu">
             <button type="button" class="ux-menu-item" data-open-drawer="${p.id}">Open details</button>
             <button type="button" class="ux-menu-item" data-edit="${p.id}">${canEdit()?'Edit full form':'View form'}</button>
             ${canEdit() ? (p.deleted
@@ -18962,18 +18976,15 @@ function startPresence(){
     document.querySelectorAll('.ux-menu-panel, .ux-row-panel').forEach(p=>{
       if(except && p === except) return;
       p.hidden = true;
+      p.setAttribute('hidden', '');
       p.classList.remove('is-open');
       if(p.classList.contains('ux-row-panel')){
-        p.style.position = '';
-        p.style.left = '';
-        p.style.top = '';
-        p.style.right = '';
-        p.style.visibility = '';
-        p.style.display = '';
+        p.style.cssText = 'display:none !important';
       }
     });
     document.querySelectorAll('.ux-menu-toggle').forEach(t => t.setAttribute('aria-expanded', 'false'));
   }
+  window.__drcareCloseRowMenus = closeAllUxMenus;
   function openUxMenu(menuRoot){
     if(!menuRoot) return;
     const panel = menuRoot.querySelector('.ux-menu-panel');
@@ -19046,7 +19057,29 @@ function startPresence(){
     panel.style.left = left + 'px';
     panel.style.top = top + 'px';
     panel.style.visibility = 'visible';
+    panel.style.display = 'block';
   }
+  window.__drcareOpenRowMenu = function(toggleEl){
+    try{
+      if(!toggleEl) return;
+      const el = toggleEl.hasAttribute && toggleEl.hasAttribute('data-row-menu')
+        ? toggleEl
+        : (toggleEl.closest && toggleEl.closest('[data-row-menu]'));
+      if(!el) return;
+      const id = el.getAttribute('data-row-menu');
+      let panel = document.querySelector('[data-row-panel="'+id+'"]');
+      if(!panel){
+        const wrap = el.closest('.ux-row-menu');
+        panel = wrap && wrap.querySelector('.ux-row-panel');
+      }
+      if(!panel) return;
+      const was = !panel.hidden && panel.classList.contains('is-open');
+      closeAllUxMenus();
+      if(was) return;
+      positionRowPanel(el, panel);
+      try{ el.setAttribute('aria-expanded', 'true'); }catch(_){}
+    }catch(err){ console.error('row menu', err); }
+  };
   document.addEventListener('click', e=>{
     const toggle = e.target.closest('[data-row-menu], .ux-row-toggle');
     if(toggle && (toggle.hasAttribute('data-row-menu') || toggle.closest('[data-row-menu]'))){
