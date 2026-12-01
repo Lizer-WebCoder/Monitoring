@@ -12174,7 +12174,7 @@ function rowHtml(p){
       <td style="text-align:center"><input type="checkbox" data-field="medicine" ${p.medicine?'checked':''}></td>
       <td class="row-actions">
         <div class="row-actions-inner ux-row-menu">
-          <button type="button" class="icon-btn ux-row-toggle" data-row-menu="${p.id}" title="Actions" aria-haspopup="true" aria-expanded="false" onclick="event.preventDefault();event.stopPropagation();if(window.__drcareOpenRowMenu)window.__drcareOpenRowMenu(this);">⋯</button>
+          <button type="button" class="icon-btn ux-row-toggle" data-row-menu="${p.id}" title="Actions — open menu" aria-haspopup="true" aria-expanded="false" style="pointer-events:auto;cursor:pointer;z-index:8;position:relative;">⋯</button>
           <div class="ux-row-panel" hidden data-row-panel="${p.id}" role="menu">
             <button type="button" class="ux-menu-item" data-open-drawer="${p.id}">Open details</button>
             <button type="button" class="ux-menu-item" data-edit="${p.id}">${canEdit()?'Edit full form':'View form'}</button>
@@ -19276,6 +19276,107 @@ function showSwUpdateToast(reg){
   dismissBtn.addEventListener('click', ()=> toast.remove());
   document.body.appendChild(toast);
 }
+
+
+/* ===== BULLETPROOF row Action (⋯) menu — capture phase, always on ===== */
+(function(){
+  function closeFloat(){
+    var m = document.getElementById('drcare-floating-row-menu');
+    if(m) m.remove();
+  }
+  function openFloatMenu(btn){
+    try{
+      closeFloat();
+      var id = btn && btn.getAttribute('data-row-menu');
+      if(!id) return;
+      var p = (window.state && state.patients) ? state.patients.find(function(x){ return x.id === id; }) : null;
+      var can = (typeof canEdit === 'function') ? canEdit() : true;
+      var archived = !!(p && p.deleted);
+      var menu = document.createElement('div');
+      menu.id = 'drcare-floating-row-menu';
+      menu.setAttribute('role','menu');
+      menu.style.cssText = 'position:fixed;z-index:2147483647;min-width:210px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:6px;display:block;font-family:system-ui,sans-serif;';
+      function addItem(label, fn, danger){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.style.cssText = 'display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:'+(danger?'#f87171':'#e2e8f0')+';font-size:13px;font-weight:600;cursor:pointer;';
+        b.onmouseenter = function(){ b.style.background = 'rgba(45,212,191,.12)'; };
+        b.onmouseleave = function(){ b.style.background = 'transparent'; };
+        b.addEventListener('click', function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          closeFloat();
+          try{ fn(); }catch(err){ console.error(err); alert(label+': '+(err && err.message ? err.message : err)); }
+        });
+        menu.appendChild(b);
+      }
+      addItem('Open details', function(){
+        if(typeof openDrawer === 'function') openDrawer(id);
+        else if(typeof openModal === 'function') openModal(id);
+        else alert('Patient id: '+id);
+      });
+      addItem(can ? 'Edit full form' : 'View form', function(){
+        if(typeof openModal === 'function') openModal(id);
+        else if(typeof openDrawer === 'function') openDrawer(id);
+      });
+      if(can){
+        if(archived){
+          addItem('Restore', function(){
+            var row = state.patients.find(function(x){ return x.id === id; });
+            if(!row) return;
+            row.deleted = false;
+            if(typeof savePatient === 'function') savePatient(row);
+            else if(typeof upsertPatient === 'function') upsertPatient(row);
+            else if(typeof renderAll === 'function'){ renderAll(); }
+            if(typeof softToast === 'function') softToast('Restored');
+          });
+        } else {
+          addItem('Archive', function(){
+            var row = state.patients.find(function(x){ return x.id === id; });
+            if(!row) return;
+            row.deleted = true;
+            if(typeof savePatient === 'function') savePatient(row);
+            else if(typeof upsertPatient === 'function') upsertPatient(row);
+            else if(typeof renderAll === 'function'){ renderAll(); }
+            if(typeof softToast === 'function') softToast('Archived');
+          }, true);
+        }
+      }
+      document.body.appendChild(menu);
+      var rect = btn.getBoundingClientRect();
+      var pw = menu.offsetWidth || 210;
+      var ph = menu.offsetHeight || 130;
+      var left = rect.right - pw;
+      if(left < 8) left = 8;
+      if(left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
+      var top = rect.bottom + 6;
+      if(top + ph > window.innerHeight - 8) top = Math.max(8, rect.top - ph - 6);
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+    }catch(err){
+      console.error('action menu', err);
+      alert('Action menu error: '+(err && err.message ? err.message : err));
+    }
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest && e.target.closest('[data-row-menu]');
+    if(!btn){
+      if(!e.target.closest || !e.target.closest('#drcare-floating-row-menu')) closeFloat();
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    openFloatMenu(btn);
+  }, true);
+  // Also support touch devices
+  document.addEventListener('touchend', function(e){
+    var btn = e.target && e.target.closest && e.target.closest('[data-row-menu]');
+    if(!btn) return;
+    e.preventDefault();
+    openFloatMenu(btn);
+  }, true);
+  console.log('[drcare] action menu wired');
+})();
 
 </script>
 </body>
