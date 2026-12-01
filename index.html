@@ -9374,6 +9374,67 @@ body.dark header .stat.stat-warn .lbl{
 }
 .drcare-assist-chips button:hover{ border-color:#0f766e; color:#5eead4; }
 
+
+/* Pomeranian doctor mascot animation */
+#drcareAssistFab{
+  width: 58px !important;
+  height: 58px !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: linear-gradient(145deg, #0f766e, #0d9488) !important;
+}
+#drcareAssistFab .drcare-mascot{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  animation: mascot-bob 2.4s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+#drcareAssistFab .drcare-mascot-svg{
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.15));
+}
+#drcareAssistFab .mascot-eyes{
+  animation: mascot-blink 3.2s ease-in-out infinite;
+  transform-origin: 32px 27px;
+}
+#drcareAssistFab .mascot-ear-l{
+  animation: mascot-ear-l 2.4s ease-in-out infinite;
+  transform-origin: 18px 22px;
+}
+#drcareAssistFab .mascot-ear-r{
+  animation: mascot-ear-r 2.4s ease-in-out infinite;
+  transform-origin: 46px 22px;
+}
+#drcareAssistFab .mascot-steth{
+  animation: mascot-steth 2.4s ease-in-out infinite;
+}
+#drcareAssistFab:hover .drcare-mascot{
+  animation-duration: 1.2s;
+}
+@keyframes mascot-bob{
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+@keyframes mascot-blink{
+  0%, 42%, 48%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.08); }
+}
+@keyframes mascot-ear-l{
+  0%, 100% { transform: rotate(-20deg); }
+  50% { transform: rotate(-28deg); }
+}
+@keyframes mascot-ear-r{
+  0%, 100% { transform: rotate(20deg); }
+  50% { transform: rotate(28deg); }
+}
+@keyframes mascot-steth{
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
 </style>
 </head>
 <body>
@@ -19782,12 +19843,47 @@ function showSwUpdateToast(reg){
 
 </script>
 
-<button type="button" id="drcareAssistFab" title="Ask DR CARE about this roster">💬</button>
+<button type="button" id="drcareAssistFab" title="Ask DR CARE about this roster" aria-label="Open DR CARE Assistant">
+  <span class="drcare-mascot" aria-hidden="true">
+    <svg class="drcare-mascot-svg" viewBox="0 0 64 64" width="40" height="40">
+      <!-- green lab coat body -->
+      <ellipse class="mascot-coat" cx="32" cy="48" rx="18" ry="12" fill="#0f766e"/>
+      <path class="mascot-coat-front" d="M20 42 Q32 38 44 42 L42 56 Q32 60 22 56 Z" fill="#14b8a6"/>
+      <!-- fluffy head -->
+      <circle class="mascot-head" cx="32" cy="28" r="16" fill="#f0b27a"/>
+      <!-- ears -->
+      <ellipse class="mascot-ear-l" cx="18" cy="18" rx="7" ry="10" fill="#e8a066" transform="rotate(-20 18 18)"/>
+      <ellipse class="mascot-ear-r" cx="46" cy="18" rx="7" ry="10" fill="#e8a066" transform="rotate(20 46 18)"/>
+      <ellipse cx="18" cy="18" rx="3.5" ry="5" fill="#f5c9a0" transform="rotate(-20 18 18)"/>
+      <ellipse cx="46" cy="18" rx="3.5" ry="5" fill="#f5c9a0" transform="rotate(20 46 18)"/>
+      <!-- face fluff cheeks -->
+      <circle cx="22" cy="32" r="5" fill="#f5c9a0" opacity=".9"/>
+      <circle cx="42" cy="32" r="5" fill="#f5c9a0" opacity=".9"/>
+      <!-- eyes -->
+      <g class="mascot-eyes">
+        <circle cx="26" cy="27" r="2.4" fill="#1e293b"/>
+        <circle cx="38" cy="27" r="2.4" fill="#1e293b"/>
+        <circle cx="26.7" cy="26.3" r="0.8" fill="#fff"/>
+        <circle cx="38.7" cy="26.3" r="0.8" fill="#fff"/>
+      </g>
+      <!-- nose + smile -->
+      <ellipse cx="32" cy="32" rx="2.2" ry="1.6" fill="#1e293b"/>
+      <path d="M28 35 Q32 38 36 35" stroke="#1e293b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <!-- stethoscope -->
+      <path class="mascot-steth" d="M24 44 Q20 50 24 54" stroke="#334155" stroke-width="1.5" fill="none"/>
+      <circle cx="24" cy="55" r="2.2" fill="#14b8a6" stroke="#334155" stroke-width="1"/>
+      <!-- coat collar highlight -->
+      <path d="M26 42 L32 46 L38 42" stroke="#ecfdf5" stroke-width="1.2" fill="none" opacity=".5"/>
+    </svg>
+  </span>
+</button>
 <div id="drcareAssistPanel" aria-live="polite">
   <div class="drcare-assist-head">
     <div>
-      <h3>DR CARE Assistant</h3>
-      <div class="sub">Answers only from this system &amp; current roster data</div>
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <span class="drcare-mascot-inline" aria-hidden="true">🐶🩺</span> DR CARE Assistant
+      </h3>
+      <div class="sub">Pom Doc — answers only from this system &amp; current roster data</div>
     </div>
     <button type="button" class="btn btn-ghost btn-sm" id="drcareAssistClose" title="Close">✕</button>
   </div>
