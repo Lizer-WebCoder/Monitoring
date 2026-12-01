@@ -6945,9 +6945,13 @@ tbody td.name{ text-align: left !important; font-weight: 650 !important; }
 }
 
 
-/* ========== Row actions — fixed in table cell (not sticky) ========== */
+/* ========== Row actions — sticky right so ACTION stays visible while scrolling ========== */
 .team-group table tbody tr[data-id] > td{
   vertical-align: middle !important;
+}
+.team-group .table-wrap,
+.team-group .table-scroll{
+  overflow-x: auto !important;
 }
 .team-group table thead th:last-child,
 .team-group table tbody td.row-actions{
@@ -6957,16 +6961,27 @@ tbody td.name{ text-align: left !important; font-weight: 650 !important; }
   padding: 4px 6px !important;
   text-align: center !important;
   vertical-align: middle !important;
-  position: static !important;
-  right: auto !important;
+  position: sticky !important;
+  right: 0 !important;
   left: auto !important;
   top: auto !important;
   bottom: auto !important;
-  z-index: auto !important;
-  box-shadow: none !important;
-  background: transparent !important;
+  z-index: 6 !important;
+  box-shadow: -6px 0 12px rgba(15,23,42,0.12) !important;
+  background: var(--card) !important;
 }
 .team-group table thead th:last-child{
+  background: var(--table-head) !important;
+  z-index: 7 !important;
+  position: sticky !important;
+  right: 0 !important;
+}
+body.dark .team-group table thead th:last-child,
+body.dark .team-group table tbody td.row-actions{
+  background: #0f172a !important;
+  box-shadow: -6px 0 12px rgba(0,0,0,0.35) !important;
+}
+.team-group table tbody tr:hover td.row-actions{
   background: var(--table-head) !important;
 }
 .team-group td.row-actions{
@@ -9539,7 +9554,6 @@ body.dark header .stat.stat-warn .lbl{
         <button class="btn bulk-chip" type="button" id="bulkRiceYes">Rice ✓</button>
         <button class="btn bulk-chip" type="button" id="bulkLabYes">Lab ✓</button>
         <button class="btn bulk-chip" type="button" id="bulkMedYes">Meds ✓</button>
-        <button class="btn bulk-chip" type="button" id="bulkMcaYes">MCA ✓</button>
       </div>
       <div class="bulk-divider" aria-hidden="true"></div>
       <div class="bulk-group">
@@ -12709,7 +12723,7 @@ document.getElementById('bulkVitYes')?.addEventListener('click', ()=>{
 document.getElementById('bulkRefYes')?.addEventListener('click', ()=>{
   applyBulkChange(p => { p.referral = true; });
 });
-document.getElementById('bulkMcaYes').addEventListener('click', ()=>{
+document.getElementById('bulkMcaYes')?.addEventListener('click', ()=>{
   applyBulkChange(p => { p.mca = true; });
 });
 document.getElementById('bulkClaim').addEventListener('change', e=>{
@@ -15102,7 +15116,7 @@ function renderDashboard(){
       <summary class="dash-guide-title">How to read this dashboard</summary>
       <ul>
         <li><b>Patients</b> — records in the current filter (period + site + staff).</li>
-        <li><b>Claim quality</b> — % with MCA, T1, T2, or filed within 24h.</li>
+        <li><b>Roster health</b> — totals, registration, and benefits in the current filter.</li>
         <li><b>T1 / T2 WAH·Bizbox</b> — submissions by system (set System on the patient row).</li>
         <li><b>Logged tasks</b> — manual duties (inquiries, RTOF, printed MCAs) via Log task.</li>
       </ul>
@@ -15113,11 +15127,8 @@ function renderDashboard(){
       <h4>Claim quality</h4>
       <p class="dash-sec-help">Share of patients in this filter.</p>
       <div class="dash-cards kpi-cards">
-        <div class="dash-card" title="Patients with digital MCA checked"><div class="dc-num">${pct(mcaCount)}</div><div class="dc-lbl">Has MCA photo<br><span class="kpi-sub">${mcaCount} of ${total}</span></div></div>
-        <div class="dash-card accent-green" title="Patients with T1 date or T1 submitter"><div class="dc-num">${pct(t1Count)}</div><div class="dc-lbl">Reached T1<br><span class="kpi-sub">${t1Count} of ${total}</span></div></div>
-        <div class="dash-card accent-purple" title="Patients with T2 date or T2 submitter"><div class="dc-num">${pct(t2Count)}</div><div class="dc-lbl">Reached T2<br><span class="kpi-sub">${t2Count} of ${total}</span></div></div>
-        <div class="dash-card accent-amber" title="Marked missed 24h"><div class="dc-num">${pct(missed24)}</div><div class="dc-lbl">Missed 24h<br><span class="kpi-sub">${missed24} of ${total}</span></div></div>
-        <div class="dash-card accent-blue" title="Submitted within 24h checkbox"><div class="dc-num">${pct(within24Count)}</div><div class="dc-lbl">Within 24h<br><span class="kpi-sub">${within24Count} of ${total}</span></div></div>
+        <div class="dash-card" title="Total patients in current filter"><div class="dc-num">${total}</div><div class="dc-lbl">Total patients<br><span class="kpi-sub">current filter</span></div></div>
+        <div class="dash-card accent-blue" title="Patients with pending claim status"><div class="dc-num">${typeof pendingClaim !== 'undefined' ? pendingClaim : scoped.filter(p=>p.claim==='pending'||!p.claim).length}</div><div class="dc-lbl">Pending claims<br><span class="kpi-sub">needs follow-up</span></div></div>
       </div>
     </div>`;
 
@@ -19061,23 +19072,77 @@ function startPresence(){
   }
   window.__drcareOpenRowMenu = function(toggleEl){
     try{
+      document.getElementById('drcare-floating-row-menu')?.remove();
       if(!toggleEl) return;
-      const el = toggleEl.hasAttribute && toggleEl.hasAttribute('data-row-menu')
+      const el = (toggleEl.getAttribute && toggleEl.getAttribute('data-row-menu'))
         ? toggleEl
         : (toggleEl.closest && toggleEl.closest('[data-row-menu]'));
       if(!el) return;
       const id = el.getAttribute('data-row-menu');
-      let panel = document.querySelector('[data-row-panel="'+id+'"]');
-      if(!panel){
-        const wrap = el.closest('.ux-row-menu');
-        panel = wrap && wrap.querySelector('.ux-row-panel');
+      if(!id) return;
+      const p = (window.state && state.patients) ? state.patients.find(x => x.id === id) : null;
+      const can = (typeof canEdit === 'function') ? canEdit() : true;
+      const archived = !!(p && p.deleted);
+      const menu = document.createElement('div');
+      menu.id = 'drcare-floating-row-menu';
+      menu.setAttribute('role', 'menu');
+      menu.style.cssText = 'position:fixed;z-index:10000;min-width:200px;background:var(--card,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-radius:12px;box-shadow:0 16px 40px rgba(15,23,42,0.2);padding:6px;display:block;';
+      const btn = (label, action, danger) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.style.cssText = 'display:block;width:100%;text-align:left;padding:10px 12px;border:none;background:transparent;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:'+(danger?'#dc2626':'inherit')+';';
+        b.onmouseenter = ()=>{ b.style.background = 'rgba(15,118,110,0.08)'; };
+        b.onmouseleave = ()=>{ b.style.background = 'transparent'; };
+        b.onclick = (ev)=>{
+          ev.preventDefault(); ev.stopPropagation();
+          menu.remove();
+          try{ action(); }catch(err){ console.error(err); }
+        };
+        return b;
+      };
+      menu.appendChild(btn('Open details', ()=>{ if(typeof openDrawer==='function') openDrawer(id); }));
+      menu.appendChild(btn(can ? 'Edit full form' : 'View form', ()=>{ if(typeof openModal==='function') openModal(id); }));
+      if(can){
+        if(archived){
+          menu.appendChild(btn('Restore', ()=>{
+            const row = state.patients.find(x=>x.id===id);
+            if(row){ row.deleted = false; if(typeof persistChange==='function') persistChange(row); else if(typeof renderAll==='function') renderAll(); }
+          }));
+          menu.appendChild(btn('Delete permanently', ()=>{
+            const t = document.querySelector('[data-purge="'+id+'"]');
+            if(t) t.click();
+            else if(typeof purgePatient==='function') purgePatient(id);
+          }, true));
+        } else {
+          menu.appendChild(btn('Archive', ()=>{
+            const row = state.patients.find(x=>x.id===id);
+            if(row){
+              row.deleted = true;
+              if(typeof persistChange==='function') persistChange(row);
+              else if(typeof renderAll==='function') renderAll();
+            }
+          }, true));
+        }
       }
-      if(!panel) return;
-      const was = !panel.hidden && panel.classList.contains('is-open');
-      closeAllUxMenus();
-      if(was) return;
-      positionRowPanel(el, panel);
-      try{ el.setAttribute('aria-expanded', 'true'); }catch(_){}
+      document.body.appendChild(menu);
+      const rect = el.getBoundingClientRect();
+      const pw = menu.offsetWidth || 200;
+      const ph = menu.offsetHeight || 120;
+      let left = rect.right - pw;
+      if(left < 8) left = 8;
+      if(left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
+      let top = rect.bottom + 6;
+      if(top + ph > window.innerHeight - 8) top = Math.max(8, rect.top - ph - 6);
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+      const closer = (ev)=>{
+        if(ev.target.closest && ev.target.closest('#drcare-floating-row-menu')) return;
+        if(ev.target.closest && ev.target.closest('[data-row-menu]')) return;
+        menu.remove();
+        document.removeEventListener('click', closer, true);
+      };
+      setTimeout(()=> document.addEventListener('click', closer, true), 0);
     }catch(err){ console.error('row menu', err); }
   };
   document.addEventListener('click', e=>{
