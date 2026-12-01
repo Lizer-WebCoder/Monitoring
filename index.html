@@ -9733,6 +9733,117 @@ body.dark .drcare-assist-foot input{
   transform: translateY(-3px) scale(1.04) !important;
 }
 
+
+/* Doc Pom — Dokie-style panel */
+#drcareAssistPanel{
+  background: #0f1419 !important;
+  color: #e7ecf1 !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.45) !important;
+}
+#drcareAssistPanel .drcare-assist-head{
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+  padding: 12px 14px !important;
+}
+#drcareAssistPanel .drcare-assist-head h3{
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  color: #f1f5f9 !important;
+}
+#drcareAssistPanel .drcare-assist-head .sub{
+  color: #8b9aab !important;
+  font-size: 11px !important;
+}
+#drcareAssistClose{
+  background: transparent !important;
+  color: #8b9aab !important;
+  border-radius: 8px !important;
+}
+#drcareAssistClose:hover{
+  background: rgba(255,255,255,0.06) !important;
+  color: #fff !important;
+}
+#drcareAssistPanel .drcare-assist-chips{
+  display: none !important; /* chips become in-message suggestions like Dokie */
+}
+#drcareAssistPanel .drcare-assist-msgs{
+  padding: 8px 14px 12px !important;
+  gap: 12px !important;
+}
+#drcareAssistPanel .drcare-assist-bubble.bot{
+  background: #1a222d !important;
+  color: #e7ecf1 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  border-bottom-left-radius: 4px !important;
+  box-shadow: none !important;
+  max-width: 95% !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+}
+#drcareAssistPanel .drcare-assist-bubble.user{
+  background: #0f766e !important;
+  color: #ecfdf5 !important;
+  border-radius: 14px !important;
+  border-bottom-right-radius: 4px !important;
+  max-width: 90% !important;
+}
+#drcareAssistPanel .drcare-assist-foot{
+  background: transparent !important;
+  border-top: 1px solid rgba(255,255,255,0.06) !important;
+  padding: 10px 12px 12px !important;
+}
+#drcareAssistPanel .drcare-assist-foot input{
+  background: #1a222d !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  color: #e7ecf1 !important;
+  border-radius: 12px !important;
+  height: 44px !important;
+}
+#drcareAssistPanel .drcare-assist-foot input::placeholder{ color: #6b7c8f !important; }
+#drcareAssistPanel .drcare-assist-foot input:focus{
+  border-color: rgba(20,184,166,0.45) !important;
+  box-shadow: 0 0 0 3px rgba(20,184,166,0.12) !important;
+}
+#drcareAssistSend{
+  background: #0f766e !important;
+  border-radius: 12px !important;
+  height: 44px !important;
+  min-width: 72px !important;
+}
+.docpom-suggest{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  align-self: stretch;
+}
+.docpom-suggest button{
+  text-align: left;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: transparent;
+  color: #c5d0db;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.docpom-suggest button:hover{
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(45,212,191,0.35);
+  color: #ecfdf5;
+}
+.docpom-disclaimer{
+  font-size: 10.5px;
+  color: #6b7c8f;
+  text-align: center;
+  padding: 0 12px 8px;
+}
+
 </style>
 </head>
 <body>
@@ -19954,16 +20065,22 @@ function showSwUpdateToast(reg){
   }
 
   function howToUseSystem(){
-    return 'How to use DR CARE (short guide)\n\n'+
-      '1. Sign in (admin must Approve login).\n'+
-      '2. Set the Month filter to the mission month.\n'+
-      '3. Open or add a Site / walk-in day (mobile).\n'+
-      '4. + Add Patient — name, PhilHealth ID, facility, benefits.\n'+
-      '5. Use row ⋯ for details / edit / archive.\n'+
-      '6. Select many rows for bulk Rice/Lab/Meds or status.\n'+
-      '7. Sync now when online so the team shares one roster.\n'+
-      '8. Admins manage users, roles, and password resets.\n\n'+
-      'Ask me about any button (e.g. "What does Field mode do?" or "How do I sync?").';
+    return 'DR CARE is the Divine Rays patient care tracker for field encoding, benefits, and claims.\n\n'+
+      'How the system works\n'+
+      '1. Sign in — admin must Approve login for new users.\n'+
+      '2. Month filter — pick the mission month (keeps the roster fast).\n'+
+      '3. Sites / mobiles — each mobile or walk-in day is a group of patients.\n'+
+      '4. Encode — + Add Patient (name, PhilHealth ID, facility, benefits).\n'+
+      '5. Row ⋯ — open details, edit form, or archive.\n'+
+      '6. Bulk bar — select many rows to mark Rice/Lab/Meds or status at once.\n'+
+      '7. Sync now — uploads your changes and pulls the team’s updates (works offline until you sync).\n'+
+      '8. Admin — approve users, set roles, reset passwords.\n\n'+
+      'Main buttons\n'+
+      '• Sync now — share data with the team\n'+
+      '• + Add site / walk-in day — new mobile group\n'+
+      '• Field mode — simpler layout for encoding\n'+
+      '• Doc Pom (me) — ask about features or roster counts\n\n'+
+      'Ask a follow-up like "What does Sync now do?" or "How many pending claims?"';
   }
 
   function isFollowUp(q){
@@ -19997,8 +20114,8 @@ function showSwUpdateToast(reg){
       if(fu) return fu;
     }
 
-    // Broad how-to
-    if(/how (do i |to )?use (this |the )?system|getting started|user guide|manual|tutorial/.test(q)){
+    // Broad how-to / explain system
+    if(/how (do i |to )?use (this |the )?system|getting started|user guide|manual|tutorial|how does (this |the )?system work|how (this |the )?system works|explain (the |this )?(entire )?system|explain (everything|dr care|the app|this app)|what is (this |the )?system|overview of (the )?system|tell me about (the |this )?system/.test(q)){
       return howToUseSystem();
     }
     if(/what can you|help$|help me|commands|what do you know/.test(q)){
@@ -20074,6 +20191,21 @@ function showSwUpdateToast(reg){
       'Current data scope: ' + list.length + ' patients · month ' + month + ' · ' + teamNames.length + ' sites.';
   }
 
+  function addSuggestions(items){
+    const box = document.getElementById('drcareAssistMsgs');
+    if(!box || !items || !items.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'docpom-suggest';
+    items.forEach(function(label){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', function(){ ask(label); });
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+  }
   function addBubble(role, text){
     const box = document.getElementById('drcareAssistMsgs');
     if(!box) return;
@@ -20106,7 +20238,13 @@ function showSwUpdateToast(reg){
       panel.classList.toggle('open');
       if(panel.classList.contains('open') && !panel.dataset.welcomed){
         panel.dataset.welcomed = '1';
-        addBubble('bot', 'Hi — I can explain DR CARE features or answer questions about the current roster.\n\nTry “How to use this system?” or “How many pending claims?”');
+        addBubble('bot', "Hi! I'm Doc Pom, your DR CARE assistant.\nI can help with encoding patients, sites/mobiles, sync, claims, benefits, users, and roster counts from the current filter.\nHow can I help you today?");
+        addSuggestions([
+          'How does this system work?',
+          'What does Sync now do?',
+          'How many pending claims?',
+          'Which sites have duplicates?'
+        ]);
       }
       if(panel.classList.contains('open')) setTimeout(()=>input&&input.focus(), 50);
     });
@@ -20169,7 +20307,7 @@ function showSwUpdateToast(reg){
   <div class="drcare-assist-head">
     <div>
       <h3><span class="drcare-mascot-inline" aria-hidden="true">🐶</span> Doc Pom</h3>
-      <div class="sub">Help &amp; roster answers · current filter only</div>
+      <div class="sub">Your DR CARE assistant</div>
     </div>
     <button type="button" id="drcareAssistClose" title="Close" aria-label="Close">✕</button>
   </div>
@@ -20181,9 +20319,10 @@ function showSwUpdateToast(reg){
     <button type="button" data-q="What does Sync now do?">Sync</button>
   </div>
   <div class="drcare-assist-msgs" id="drcareAssistMsgs"></div>
+  <div class="docpom-disclaimer">Doc Pom can make mistakes. Check important numbers in the roster.</div>
   <div class="drcare-assist-foot">
-    <input type="text" id="drcareAssistInput" placeholder="Ask about patients, sites, duplicates…" autocomplete="off">
-    <button type="button" id="drcareAssistSend">Ask</button>
+    <input type="text" id="drcareAssistInput" placeholder="Type your question…" autocomplete="off">
+    <button type="button" id="drcareAssistSend">Send</button>
   </div>
 </div>
 
