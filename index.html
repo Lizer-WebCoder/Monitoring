@@ -18550,6 +18550,7 @@ function printMcaPackets(ids){
 
 /* Bulk: add print selected to bulk bar if present */
 (function addBulkPrint(){
+  try{
   const endGroup = document.querySelector('#bulkBar .bulk-group-end') || document.querySelector('#bulkBar .bulk-actions');
   if(!endGroup || document.getElementById('bulkPrintMca')) return;
   const btn = document.createElement('button');
@@ -18563,7 +18564,8 @@ function printMcaPackets(ids){
     ids.forEach(addToPrintQueue);
     printMcaPackets(ids);
   });
-  actions.appendChild(btn);
+  endGroup.appendChild(btn);
+  }catch(e){ console.warn('addBulkPrint', e); }
 })();
 
 /* Better empty state with CTA */
@@ -18957,11 +18959,10 @@ async function beatPresence(){
     }).eq('id', currentUser.id);
   }catch(e){ /* column may not exist yet */ }
 }
-let _presenceTimer = null;
 function startPresence(){
   beatPresence();
-  if(_presenceTimer) clearInterval(_presenceTimer);
-  _presenceTimer = setInterval(beatPresence, 45000);
+  if(window._presenceTimer) clearInterval(window._presenceTimer);
+  window._presenceTimer = setInterval(beatPresence, 45000);
   document.addEventListener('visibilitychange', ()=>{
     if(document.visibilityState === 'visible') beatPresence();
   });
