@@ -9315,6 +9315,65 @@ body.dark header .stat.stat-warn .lbl{
   }
 }
 
+
+/* ===== DR CARE System Assistant ===== */
+#drcareAssistFab{
+  position:fixed; right:18px; bottom:18px; z-index:9000;
+  width:56px; height:56px; border-radius:50%;
+  border:none; cursor:pointer;
+  background:linear-gradient(145deg,#0f766e,#0d9488);
+  color:#fff; font-size:22px; font-weight:800;
+  box-shadow:0 12px 32px rgba(15,118,110,.45);
+  display:flex; align-items:center; justify-content:center;
+}
+#drcareAssistFab:hover{ transform:scale(1.05); }
+#drcareAssistPanel{
+  position:fixed; right:18px; bottom:84px; z-index:9001;
+  width:min(400px, calc(100vw - 24px)); height:min(520px, calc(100vh - 120px));
+  background:var(--card,#0b1220); color:var(--ink,#e2e8f0);
+  border:1px solid var(--line,#334155); border-radius:18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.4);
+  display:none; flex-direction:column; overflow:hidden;
+}
+#drcareAssistPanel.open{ display:flex; }
+.drcare-assist-head{
+  padding:12px 14px; border-bottom:1px solid var(--line,#334155);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:linear-gradient(135deg,rgba(15,118,110,.25),transparent);
+}
+.drcare-assist-head h3{ margin:0; font-size:14px; font-weight:800; }
+.drcare-assist-head .sub{ font-size:11px; color:var(--muted,#94a3b8); margin-top:2px; }
+.drcare-assist-msgs{
+  flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px;
+}
+.drcare-assist-bubble{
+  max-width:92%; padding:10px 12px; border-radius:14px; font-size:13px; line-height:1.45;
+  white-space:pre-wrap; word-break:break-word;
+}
+.drcare-assist-bubble.bot{
+  align-self:flex-start; background:rgba(15,118,110,.12); border:1px solid rgba(15,118,110,.25);
+}
+.drcare-assist-bubble.user{
+  align-self:flex-end; background:rgba(51,65,85,.5); border:1px solid #334155;
+}
+.drcare-assist-foot{
+  border-top:1px solid var(--line,#334155); padding:10px; display:flex; gap:8px;
+}
+.drcare-assist-foot input{
+  flex:1; border-radius:12px; border:1px solid var(--line,#334155);
+  background:var(--table-head,#111827); color:inherit; padding:10px 12px; font-size:13px;
+}
+.drcare-assist-foot button{
+  border:none; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer;
+  background:#0f766e; color:#fff;
+}
+.drcare-assist-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 8px; }
+.drcare-assist-chips button{
+  border:1px solid var(--line,#334155); background:transparent; color:inherit;
+  border-radius:999px; padding:4px 10px; font-size:11px; cursor:pointer;
+}
+.drcare-assist-chips button:hover{ border-color:#0f766e; color:#5eead4; }
+
 </style>
 </head>
 <body>
@@ -16840,7 +16899,8 @@ function renderMcaFileCard(dataUrl, meta){
         win.document.write('<!DOCTYPE html><html><head><title>' + String(name).replace(/</g,'') + '</title>' +
           '<style>html,body{margin:0;background:#0f172a;height:100%;display:grid;place-items:center}' +
           'img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body>' +
-          '<img src="' + dataUrl + '" alt=""></body></html>');
+          '<img src="' + dataUrl + '" alt="" style="max-width:100%;height:auto">' +
+        '</body></html>');
         win.document.close();
       } else if(kind === 'pdf' || String(dataUrl).startsWith('data:application/pdf')){
         win.location.href = dataUrl;
@@ -19374,6 +19434,293 @@ function showSwUpdateToast(reg){
   console.log('[drcare] action menu wired');
 })();
 
+
+/* ===== DR CARE System Assistant (local, system-scoped) ===== */
+(function(){
+  function activePatients(){
+    const all = (window.state && Array.isArray(state.patients)) ? state.patients : [];
+    let list = all.filter(p => p && !p.deleted);
+    try{
+      if(typeof filteredPatients === 'function'){
+        const f = filteredPatients();
+        if(Array.isArray(f)) list = f.filter(p => p && !p.deleted);
+      }
+    }catch(e){}
+    return list;
+  }
+  function monthLabel(){
+    const el = document.getElementById('monthFilter');
+    return (el && el.value) ? el.value : 'all months';
+  }
+  function byTeam(list){
+    const m = {};
+    list.forEach(p=>{
+      const t = (p.team || 'Unassigned').trim() || 'Unassigned';
+      if(!m[t]) m[t] = [];
+      m[t].push(p);
+    });
+    return m;
+  }
+  function selectedTeams(){
+    // teams with any selected patient
+    const ids = (typeof selectedIds !== 'undefined' && selectedIds) ? selectedIds : new Set();
+    if(!ids.size){
+      // checkboxes
+      const set = new Set();
+      document.querySelectorAll('#groupsContainer input.row-select:checked').forEach(cb=>{
+        const tr = cb.closest('tr[data-id]');
+        if(!tr) return;
+        const p = (state.patients||[]).find(x=>x.id===tr.dataset.id);
+        if(p && p.team) set.add(p.team);
+      });
+      return [...set];
+    }
+    const set = new Set();
+    (state.patients||[]).forEach(p=>{ if(ids.has(p.id) && p.team) set.add(p.team); });
+    return [...set];
+  }
+  function selectedCount(){
+    if(typeof selectedIds !== 'undefined' && selectedIds && selectedIds.size) return selectedIds.size;
+    return document.querySelectorAll('#groupsContainer input.row-select:checked').length;
+  }
+  function findDuplicates(list){
+    const map = new Map();
+    list.forEach(p=>{
+      const ph = String(p.phid||'').replace(/\D/g,'');
+      if(ph.length < 8) return;
+      if(!map.has(ph)) map.set(ph, []);
+      map.get(ph).push(p);
+    });
+    const dups = [];
+    map.forEach((arr, ph)=>{ if(arr.length > 1) dups.push({ phid: ph, patients: arr }); });
+    return dups;
+  }
+  function norm(s){ return String(s||'').toLowerCase().replace(/\s+/g,' ').trim(); }
+
+  function answerQuestion(raw){
+    const q = norm(raw);
+    if(!q) return 'Type a question about this roster or how to use DR CARE.';
+
+    const list = activePatients();
+    const teams = byTeam(list);
+    const teamNames = Object.keys(teams).sort((a,b)=>a.localeCompare(b));
+    const month = monthLabel();
+    const selN = selectedCount();
+    const selTeams = selectedTeams();
+
+    // --- Help / system knowledge ---
+    if(/what can you|help|what do you|capabilities|commands/.test(q)){
+      return 'I only answer about DR CARE and the data currently loaded.\n\n'+
+        'Try asking:\n'+
+        '• How many patients total?\n'+
+        '• How many patients on BASPER?\n'+
+        '• Which sites have duplicates?\n'+
+        '• How many pending claims?\n'+
+        '• How many rice / lab / meds?\n'+
+        '• How many selected?\n'+
+        '• List all sites\n'+
+        '• How does sync work?\n'+
+        '• How do I reset a password?\n\n'+
+        'Scope: month filter = '+month+' · '+list.length+' patients in view.';
+    }
+    if(/how (do i |to )?sync|what is sync|sync now/.test(q)){
+      return 'Sync uploads local changes to Supabase and pulls remote updates.\n'+
+        'Use **Sync now** on the toolbar. Offline changes stay marked unsynced until you are online.\n'+
+        'Realtime (if enabled) also pushes other users’ patient changes live.';
+    }
+    if(/reset password|forgot password|password reset/.test(q)){
+      return 'Admin → user row → **Reset password**.\n'+
+        'Supabase emails a link. Site URL / Redirect URLs must include this app’s address.\n'+
+        'User opens the email → **Set new password** screen → then signs in with the new password.';
+    }
+    if(/field mode/.test(q)){
+      return '**Field mode** hides admin/dashboard chrome so encoders see a simpler layout.\n'+
+        'Toggle it from the toolbar (**Field mode**). Preference is saved on this device.';
+    }
+    if(/how (do i |to )?add (a )?patient|new patient/.test(q)){
+      return 'Open a site → **+ Add Patient**, or use the global add flow.\n'+
+        'Fill name, PhilHealth ID, site, status, facility, benefits → Save.\n'+
+        'Date encoded / claim fields may be auto-filled in the background.';
+    }
+    if(/duplicate|dup/.test(q) && /how|what|mean|flag/.test(q) && !/which|list|site|have|show|count|how many/.test(q)){
+      return 'A **duplicate** means the same PhilHealth ID appears on more than one active patient in the current filter.\n'+
+        'Use the **Duplicates** tool or ask: “Which sites have duplicates?”';
+    }
+
+    // --- Data queries ---
+    if(/how many|count|total|number of/.test(q) && /patient/.test(q) && /select/.test(q)){
+      return selN ? ('There are **'+selN+'** patient(s) currently selected.') :
+        'No patients are selected. Use the checkboxes on the left of each row.';
+    }
+    if(/how many|count|total|number of/.test(q) && /select/.test(q) && !/patient/.test(q)){
+      return selN ? ('**'+selN+'** row(s) selected'+(selTeams.length?(' across: '+selTeams.join(', ')):'')+'.') :
+        'Nothing selected right now.';
+    }
+    if(/(how many|count|total).*(patient|record)/.test(q) || /total patients|patients total|patient total/.test(q)){
+      const lines = teamNames.map(t => '• '+t+': '+teams[t].length);
+      return '**'+list.length+'** active patient(s) in current view (month: '+month+').\n\n'+
+        (lines.length ? ('By site:\n'+lines.join('\n')) : 'No sites in view.');
+    }
+    if(/list (all )?sites|which sites|what sites|site list|mobiles list|list mobiles/.test(q)){
+      if(!teamNames.length) return 'No sites in the current filter.';
+      return 'Sites in view (**'+teamNames.length+'**), month '+month+':\n'+teamNames.map(t=> '• '+t+' ('+teams[t].length+')').join('\n');
+    }
+    if(/duplicate|dup/.test(q)){
+      const dups = findDuplicates(list);
+      if(!dups.length) return 'No duplicate PhilHealth IDs in the current view ('+month+').';
+      const bySite = {};
+      dups.forEach(d=>{
+        d.patients.forEach(p=>{
+          const t = p.team||'Unassigned';
+          bySite[t] = (bySite[t]||0)+1;
+        });
+      });
+      const siteLines = Object.keys(bySite).sort().map(t=> '• '+t+': '+bySite[t]+' record(s) in dup groups');
+      return '**'+dups.length+'** duplicate PhilHealth ID group(s) in current view.\n'+
+        'Sites involved:\n'+siteLines.join('\n')+'\n\n'+
+        'Examples:\n'+dups.slice(0,8).map(d=> '• '+d.phid+' → '+d.patients.map(p=>p.name||'?').join(' / ')).join('\n')+
+        (dups.length>8?'\n…': '');
+    }
+    if(/pending claim|claim.*pending|pending.*claim/.test(q)){
+      const n = list.filter(p => !p.claim || p.claim === 'pending').length;
+      return '**'+n+'** patient(s) with pending (or empty) claim status in current view.';
+    }
+    if(/missed|24h|within 24/.test(q) && /how many|count|total/.test(q)){
+      const missed = list.filter(p => p.claim === 'missed24').length;
+      const w24 = list.filter(p => p.within24).length;
+      return 'Missed 24h claim tag: **'+missed+'**\nSubmitted within 24h checked: **'+w24+'**\n(Current view, month '+month+')';
+    }
+    if(/rice|lab|meds|medicine|benefit/.test(q) && /how many|count|total|availed/.test(q)){
+      const rice = list.filter(p=>p.rice).length;
+      const lab = list.filter(p=>p.lab).length;
+      const med = list.filter(p=>p.medicine).length;
+      return 'Benefits in current view:\n• Rice: **'+rice+'**\n• Lab: **'+lab+'**\n• Meds: **'+med+'**\n(out of '+list.length+' patients)';
+    }
+    if(/registered|status/.test(q) && /how many|count/.test(q)){
+      const reg = list.filter(p=>p.status==='registered').length;
+      const other = list.filter(p=>p.status==='registered_other').length;
+      return 'Status in current view:\n• Registered: **'+reg+'**\n• Other DR facility: **'+other+'**';
+    }
+    // patients on a named site
+    for(const t of teamNames){
+      const tn = norm(t);
+      if(tn.length >= 3 && q.includes(tn) && /how many|count|patient|total|on |in /.test(q)){
+        return '**'+t+'** has **'+teams[t].length+'** patient(s) in the current view (month '+month+').';
+      }
+    }
+    // selected mobiles/sites
+    if(/selected/.test(q) && /(mobile|site|team)/.test(q)){
+      if(!selTeams.length) return 'No sites inferred from selection. Select patient rows first.';
+      let total = 0;
+      const lines = selTeams.map(t=>{
+        const n = (teams[t]||[]).length;
+        total += n;
+        return '• '+t+': '+n+' in view';
+      });
+      return 'From current selection, sites involved:\n'+lines.join('\n')+'\n\nSelected rows: **'+selN+'**.';
+    }
+    if(/empty site|no patient|sites with zero|sites without/.test(q)){
+      // known teams with 0 in filter
+      let known = teamNames.slice();
+      try{
+        if(typeof state !== 'undefined' && state.teams) known = [...new Set([].concat(teamNames, state.teams||[]))];
+      }catch(e){}
+      const empty = known.filter(t => !(teams[t]&&teams[t].length));
+      return empty.length ? ('Sites with 0 patients in view:\n'+empty.map(t=>'• '+t).join('\n')) :
+        'Every site in view has at least one patient.';
+    }
+    if(/who are you|what are you|your name/.test(q)){
+      return 'I’m the **DR CARE Assistant** — built into this app. I only use your current roster and system help. I don’t browse the internet or see data outside this browser session.';
+    }
+    if(/month|filter/.test(q) && /what|current|which/.test(q)){
+      return 'Current month filter: **'+month+'**.\nPatients in view: **'+list.length+'**.';
+    }
+
+    // Fallback: try site name only
+    for(const t of teamNames){
+      if(norm(t).length >= 4 && q === norm(t)){
+        return '**'+t+'**: '+teams[t].length+' patient(s) in current view.';
+      }
+    }
+
+    return 'I could not match that to a system question.\n\n'+
+      'Ask about totals, a site name, duplicates, benefits, pending claims, selection, or how a feature works (sync, password reset, field mode).\n\n'+
+      'Current scope: **'+list.length+'** patients · month **'+month+'** · **'+teamNames.length+'** sites.';
+  }
+
+  function addBubble(role, text){
+    const box = document.getElementById('drcareAssistMsgs');
+    if(!box) return;
+    const div = document.createElement('div');
+    div.className = 'drcare-assist-bubble '+role;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+  function ask(q){
+    q = String(q||'').trim();
+    if(!q) return;
+    addBubble('user', q);
+    let a;
+    try{ a = answerQuestion(q); }
+    catch(e){ console.error(e); a = 'Error while answering: '+(e.message||e); }
+    addBubble('bot', a);
+  }
+  function wire(){
+    const fab = document.getElementById('drcareAssistFab');
+    const panel = document.getElementById('drcareAssistPanel');
+    const close = document.getElementById('drcareAssistClose');
+    const input = document.getElementById('drcareAssistInput');
+    const send = document.getElementById('drcareAssistSend');
+    if(!fab || !panel) return;
+    fab.addEventListener('click', ()=>{
+      panel.classList.toggle('open');
+      if(panel.classList.contains('open') && !panel.dataset.welcomed){
+        panel.dataset.welcomed = '1';
+        addBubble('bot', 'Hi — ask me about this roster or how to use DR CARE.\nExample: “How many patients total?” or “Which sites have duplicates?”');
+      }
+      if(panel.classList.contains('open')) setTimeout(()=>input&&input.focus(), 50);
+    });
+    close && close.addEventListener('click', ()=> panel.classList.remove('open'));
+    send && send.addEventListener('click', ()=>{
+      const v = input.value; input.value=''; ask(v);
+    });
+    input && input.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){ e.preventDefault(); const v=input.value; input.value=''; ask(v); }
+    });
+    document.getElementById('drcareAssistChips')?.addEventListener('click', e=>{
+      const b = e.target.closest('[data-q]');
+      if(b) ask(b.getAttribute('data-q'));
+    });
+    console.log('[drcare] system assistant ready');
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+
 </script>
+
+<button type="button" id="drcareAssistFab" title="Ask DR CARE about this roster">💬</button>
+<div id="drcareAssistPanel" aria-live="polite">
+  <div class="drcare-assist-head">
+    <div>
+      <h3>DR CARE Assistant</h3>
+      <div class="sub">Answers only from this system &amp; current roster data</div>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="drcareAssistClose" title="Close">✕</button>
+  </div>
+  <div class="drcare-assist-chips" id="drcareAssistChips">
+    <button type="button" data-q="How many patients total?">Total patients</button>
+    <button type="button" data-q="Which sites have duplicates?">Duplicates</button>
+    <button type="button" data-q="How many pending claims?">Pending claims</button>
+    <button type="button" data-q="What can you help with?">Help</button>
+  </div>
+  <div class="drcare-assist-msgs" id="drcareAssistMsgs"></div>
+  <div class="drcare-assist-foot">
+    <input type="text" id="drcareAssistInput" placeholder="Ask about patients, sites, duplicates…" autocomplete="off">
+    <button type="button" id="drcareAssistSend">Ask</button>
+  </div>
+</div>
+
 </body>
 </html>
