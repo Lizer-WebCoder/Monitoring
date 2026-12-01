@@ -11907,15 +11907,12 @@ function renderAll(){
             <tr>
               <th class="col-select"><input type="checkbox" class="select-all-page" data-team="${escapeAttr(team)}" title="Select all on this page" aria-label="Select all on this page"></th>
               <th>Patient name</th><th>PhilHealth ID</th><th class="col-secondary">Date of birth</th><th>Status</th><th>Facility</th>
-              <th class="col-secondary" title="MCA on file">MCA</th>
-              <th title="System used to encode / submit this patient">System</th>
-              <th class="col-secondary">T1 date</th><th class="col-secondary">T2 date</th>
-              <th class="col-secondary">24h</th><th class="col-secondary">T1 by</th><th class="col-secondary">T2 by</th><th class="col-secondary">Duplicate</th>
+              <th class="col-secondary">Duplicate</th>
               <th>Rice</th><th>Lab</th><th>Meds</th><th>Action</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="18" class="empty-state" style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5;">${
+            ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="11" class="empty-state" style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5;">${
               totalInTeam > 0 && totalFiltered === 0
                 ? `No patients match the current filters (${totalInTeam} on this site this month). Clear search or status filters to see them.`
                 : (monthVal
@@ -12149,13 +12146,6 @@ function rowHtml(p){
         ${Object.entries(statusLabel).map(([k,v])=>`<option value="${k}" ${p.status===k?'selected':''}>${v}</option>`).join('')}
       </select></td>
       ${facilityCellHtml(p)}
-      <td style="text-align:center"><input type="checkbox" data-field="mca" ${p.mca?'checked':''}></td>
-      <td style="min-width:96px;text-align:center;">${typeof systemSelectHtml==='function' ? systemSelectHtml(p,'claimSystem') : '—'}</td>
-      <td class="datecell"><input type="date" data-field="dateT1" value="${p.dateT1||p.dateSubmitted||''}" style="border:none; background:transparent; font-family:inherit; font-size:12px; color:var(--muted); width:126px; text-align:center;" title="T1 submitted date"></td>
-      <td class="datecell"><input type="date" data-field="dateT2" value="${p.dateT2||''}" style="border:none; background:transparent; font-family:inherit; font-size:12px; color:var(--muted); width:126px; text-align:center;" title="T2 submitted date"></td>
-      <td style="text-align:center"><input type="checkbox" data-field="within24" ${p.within24?'checked':''}></td>
-      <td style="min-width:120px;text-align:center;">${typeof encoderSelectHtml==='function' ? encoderSelectHtml(p,'t1By') : '—'}</td>
-      <td style="min-width:120px;text-align:center;">${typeof encoderSelectHtml==='function' ? encoderSelectHtml(p,'t2By') : '—'}</td>
       <td style="text-align:center">${dup ? `<span class="dup-tag dup-flag" title="Also registered under ${escapeAttr(dupTeam)}">Duplicate at ${escapeHtml(dupTeam)}</span>` : `<span class="dup-tag dup-new">${icon('check',12)} New record</span>`}</td>
       <td style="text-align:center"><input type="checkbox" data-field="rice" ${p.rice?'checked':''}></td>
       <td style="text-align:center"><input type="checkbox" data-field="lab" ${p.lab?'checked':''}></td>
@@ -15902,20 +15892,44 @@ async function renderAdminUsers(){
     btn.addEventListener('click', async ()=>{
       const email = (btn.dataset.email || '').trim();
       const name = btn.dataset.name || email;
-      if(!email){ alert('No email on this account.'); return; }
-      if(!confirm('Send a password reset link to\n' + name + '\n(' + email + ')?\n\nThey must open the email and choose a new password.')) return;
+      if(!email){
+        if(typeof showAppAlert === 'function') await showAppAlert('No email', 'This account has no email on file.');
+        else alert('No email on this account.');
+        return;
+      }
+      const ok = typeof showAppConfirm === 'function'
+        ? await showAppConfirm({
+            title: 'Send password reset?',
+            message: 'Send a password reset link to\n' + name + '\n(' + email + ')?\n\nThey must open the email and choose a new password.',
+            confirmLabel: 'Send reset email',
+            cancelLabel: 'Cancel',
+            info: true
+          })
+        : confirm('Send a password reset link to\n' + name + '\n(' + email + ')?\n\nThey must open the email and choose a new password.');
+      if(!ok) return;
       btn.disabled = true;
       const prev = btn.textContent;
       btn.textContent = 'Sending…';
       try{
-        const redirectTo = (location.origin + location.pathname).replace(/\/$/, '/') || location.href.split('#')[0];
+        // Must match a Redirect URL in Supabase → Authentication → URL Configuration
+        const path = (location.pathname || '/').replace(/\/index\.html$/i, '/');
+        const redirectTo = (location.origin + (path.endsWith('/') ? path : path + '/')).replace(/\/+$/, '/') ;
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
         if(error) throw error;
         setSyncStatus('Reset email sent to ' + email, '');
-        alert('Password reset email sent to ' + email + '.\n\nAsk them to check inbox (and spam), open the link, then set a new password.');
+        if(typeof showAppAlert === 'function'){
+          await showAppAlert('Email sent', 'Password reset email sent to ' + email + '.\n\nAsk them to check inbox (and spam), open the link, then set a new password.');
+        } else {
+          alert('Password reset email sent to ' + email + '.\n\nAsk them to check inbox (and spam), open the link, then set a new password.');
+        }
       }catch(e){
         console.error(e);
-        alert('Could not send reset email: ' + (e.message || e));
+        const msg = String(e.message || e);
+        const hint = /redirect|url|whitelist|not allowed/i.test(msg)
+          ? '\n\nFix: In Supabase → Authentication → URL Configuration, add this site URL under Redirect URLs:\n' + location.origin
+          : '';
+        if(typeof showAppAlert === 'function') await showAppAlert('Could not send email', msg + hint);
+        else alert('Could not send reset email: ' + msg + hint);
       }finally{
         btn.disabled = false;
         btn.textContent = prev;
