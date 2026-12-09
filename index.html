@@ -9284,6 +9284,11 @@ body.dark header .stat.stat-warn .lbl{
   }
 }
 
+
+/* Permanently hide claim workflow columns from main roster table (edit via form/drawer/bulk) */
+.team-group table th.col-claim-hide,
+.team-group table td.col-claim-hide{ display: none !important; }
+
 </style>
 </head>
 <body>
@@ -11949,16 +11954,13 @@ function renderAll(){
           <thead>
             <tr>
               <th class="col-select"><input type="checkbox" class="select-all-page" data-team="${escapeAttr(team)}" title="Select all on this page" aria-label="Select all on this page"></th>
-              <th>Patient name</th><th>PhilHealth ID</th><th class="col-secondary">Date of birth</th><th>Status</th><th>Facility</th>
-              <th class="col-secondary" title="MCA on file">MCA</th>
-              <th title="System used to encode / submit this patient">System</th>
-              <th class="col-secondary">T1 date</th><th class="col-secondary">T2 date</th>
-              <th class="col-secondary">24h</th><th class="col-secondary">T1 by</th><th class="col-secondary">T2 by</th><th class="col-secondary">Duplicate</th>
+              <th>Patient name</th><th>PhilHealth ID</th><th>Date of birth</th><th>Status</th><th>Facility</th>
+              <th>Duplicate</th>
               <th>Rice</th><th>Lab</th><th>Meds</th><th>Action</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="18" class="empty-state" style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5;">${
+            ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="11" class="empty-state" style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5;">${
               totalInTeam > 0 && totalFiltered === 0
                 ? `No patients match the current filters (${totalInTeam} on this site this month). Clear search or status filters to see them.`
                 : (monthVal
@@ -12192,13 +12194,6 @@ function rowHtml(p){
         ${Object.entries(statusLabel).map(([k,v])=>`<option value="${k}" ${p.status===k?'selected':''}>${v}</option>`).join('')}
       </select></td>
       ${facilityCellHtml(p)}
-      <td style="text-align:center"><input type="checkbox" data-field="mca" ${p.mca?'checked':''}></td>
-      <td style="min-width:96px;text-align:center;">${typeof systemSelectHtml==='function' ? systemSelectHtml(p,'claimSystem') : '—'}</td>
-      <td class="datecell"><input type="date" data-field="dateT1" value="${p.dateT1||p.dateSubmitted||''}" style="border:none; background:transparent; font-family:inherit; font-size:12px; color:var(--muted); width:126px; text-align:center;" title="T1 submitted date"></td>
-      <td class="datecell"><input type="date" data-field="dateT2" value="${p.dateT2||''}" style="border:none; background:transparent; font-family:inherit; font-size:12px; color:var(--muted); width:126px; text-align:center;" title="T2 submitted date"></td>
-      <td style="text-align:center"><input type="checkbox" data-field="within24" ${p.within24?'checked':''}></td>
-      <td style="min-width:120px;text-align:center;">${typeof encoderSelectHtml==='function' ? encoderSelectHtml(p,'t1By') : '—'}</td>
-      <td style="min-width:120px;text-align:center;">${typeof encoderSelectHtml==='function' ? encoderSelectHtml(p,'t2By') : '—'}</td>
       <td style="text-align:center">${dup ? `<span class="dup-tag dup-flag" title="Also registered under ${escapeAttr(dupTeam)}">Duplicate at ${escapeHtml(dupTeam)}</span>` : `<span class="dup-tag dup-new">${icon('check',12)} New record</span>`}</td>
       <td style="text-align:center"><input type="checkbox" data-field="rice" ${p.rice?'checked':''}></td>
       <td style="text-align:center"><input type="checkbox" data-field="lab" ${p.lab?'checked':''}></td>
@@ -19573,6 +19568,7 @@ function showSwUpdateToast(reg){
   function open(){
     panel.classList.add('open');
     panel.style.display = 'flex';
+    try{ if(window.__drPomPositionPanel) window.__drPomPositionPanel(); }catch(e){}
     if(!panel.dataset.welcomed){
       panel.dataset.welcomed = '1';
       addBubble('Hi, I\'m **DR POM**. Ask me about patient totals, duplicates, sites, or how to use DR CARE.\nData answers use what\'s loaded on this device right now.', 'bot');
@@ -19584,9 +19580,98 @@ function showSwUpdateToast(reg){
     panel.style.display = 'none';
   }
 
-  fab.addEventListener('click', () => {
-    if(panel.classList.contains('open')) close(); else open();
-  });
+  /* ---- Draggable FAB (position saved) ---- */
+  (function makeDraggable(){
+    const POS_KEY = 'dr_pom_fab_pos';
+    let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
+
+    function loadPos(){
+      try{
+        const raw = localStorage.getItem(POS_KEY);
+        if(!raw) return;
+        const p = JSON.parse(raw);
+        if(typeof p.left === 'number' && typeof p.top === 'number'){
+          place(p.left, p.top);
+        }
+      }catch(e){}
+    }
+    function place(left, top){
+      const w = fab.offsetWidth || 64, h = fab.offsetHeight || 64;
+      const maxL = Math.max(0, window.innerWidth - w - 4);
+      const maxT = Math.max(0, window.innerHeight - h - 4);
+      left = Math.min(Math.max(4, left), maxL);
+      top = Math.min(Math.max(4, top), maxT);
+      fab.style.left = left + 'px';
+      fab.style.top = top + 'px';
+      fab.style.right = 'auto';
+      fab.style.bottom = 'auto';
+      // Keep panel near the fab
+      positionPanelNearFab();
+    }
+    function positionPanelNearFab(){
+      if(!panel) return;
+      const fr = fab.getBoundingClientRect();
+      const pw = Math.min(380, window.innerWidth - 24);
+      const ph = Math.min(520, window.innerHeight - 110);
+      let left = fr.left + fr.width - pw;
+      let top = fr.top - ph - 12;
+      if(top < 8) top = fr.bottom + 12;
+      if(left < 8) left = 8;
+      if(left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
+      if(top + ph > window.innerHeight - 8) top = Math.max(8, window.innerHeight - ph - 8);
+      panel.style.left = left + 'px';
+      panel.style.top = top + 'px';
+      panel.style.right = 'auto';
+      panel.style.bottom = 'auto';
+    }
+    window.__drPomPositionPanel = positionPanelNearFab;
+
+    function onDown(clientX, clientY){
+      dragging = true; moved = false;
+      const r = fab.getBoundingClientRect();
+      startX = clientX; startY = clientY;
+      origL = r.left; origT = r.top;
+      fab.style.cursor = 'grabbing';
+    }
+    function onMove(clientX, clientY){
+      if(!dragging) return;
+      const dx = clientX - startX, dy = clientY - startY;
+      if(Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      place(origL + dx, origT + dy);
+    }
+    function onUp(){
+      if(!dragging) return;
+      dragging = false;
+      fab.style.cursor = 'grab';
+      if(moved){
+        try{
+          const r = fab.getBoundingClientRect();
+          localStorage.setItem(POS_KEY, JSON.stringify({ left: r.left, top: r.top }));
+        }catch(e){}
+      }
+    }
+
+    fab.addEventListener('pointerdown', e => {
+      if(e.button != null && e.button !== 0) return;
+      fab.setPointerCapture && fab.setPointerCapture(e.pointerId);
+      onDown(e.clientX, e.clientY);
+    });
+    fab.addEventListener('pointermove', e => onMove(e.clientX, e.clientY));
+    fab.addEventListener('pointerup', e => onUp());
+    fab.addEventListener('pointercancel', () => onUp());
+
+    fab.addEventListener('click', e => {
+      if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; return; }
+      if(panel.classList.contains('open')) close(); else open();
+    });
+
+    window.addEventListener('resize', () => {
+      const r = fab.getBoundingClientRect();
+      place(r.left, r.top);
+    });
+    loadPos();
+  })();
+
   closeBtn && closeBtn.addEventListener('click', close);
   sendBtn && sendBtn.addEventListener('click', () => {
     const q = (input.value || '').trim();
@@ -19612,18 +19697,50 @@ function showSwUpdateToast(reg){
 </script>
 
 <!-- DR POM — system assistant -->
-<button type="button" id="drPomFab" title="DR POM — ask about DR CARE" aria-label="Open DR POM assistant"
-  style="position:fixed;right:16px;bottom:16px;z-index:10050;width:58px;height:58px;border-radius:50%;border:2px solid rgba(242,237,224,0.25);cursor:pointer;background:linear-gradient(145deg,#1a6b5c,#0b3630);color:#f2ede0;font-weight:800;font-size:12px;line-height:1.1;box-shadow:0 10px 28px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:inherit;padding:0;">
-  <span style="font-size:13px;letter-spacing:0.04em;">POM</span>
-  <span style="font-size:9px;font-weight:600;opacity:0.85;letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;">Ask</span>
+<button type="button" id="drPomFab" title="DR POM — drag to move, click to ask" aria-label="Open DR POM assistant"
+  style="position:fixed;right:16px;bottom:16px;left:auto;top:auto;z-index:10050;width:64px;height:64px;border-radius:50%;border:2px solid rgba(45,212,191,0.35);cursor:grab;background:linear-gradient(145deg,#1a6b5c,#0b3630);color:#f2ede0;font-weight:800;font-size:11px;line-height:1.05;box-shadow:0 10px 28px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:inherit;padding:4px 0 2px;user-select:none;touch-action:none;-webkit-user-select:none;">
+  <span id="drPomFabIcon" style="display:flex;pointer-events:none;line-height:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+  <circle cx="32" cy="32" r="30" fill="#0b3630"/>
+  <ellipse cx="32" cy="38" rx="18" ry="16" fill="#e8b86d"/>
+  <ellipse cx="18" cy="28" rx="7" ry="9" fill="#c9954a"/>
+  <ellipse cx="46" cy="28" rx="7" ry="9" fill="#c9954a"/>
+  <circle cx="25" cy="36" r="2.2" fill="#1a1a1a"/>
+  <circle cx="39" cy="36" r="2.2" fill="#1a1a1a"/>
+  <ellipse cx="32" cy="42" rx="3.2" ry="2.2" fill="#5c3a2a"/>
+  <path d="M26 46 Q32 50 38 46" fill="none" stroke="#5c3a2a" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M20 14 h24 a4 4 0 0 1 4 4 v4 h-32 v-4 a4 4 0 0 1 4-4z" fill="#f2ede0"/>
+  <path d="M22 14 h20 v-3 a6 6 0 0 0-20 0z" fill="#f2ede0"/>
+  <circle cx="32" cy="11" r="3.5" fill="#e74c3c"/>
+  <rect x="30.5" y="7" width="3" height="8" rx="1" fill="#f2ede0"/>
+  <rect x="28" y="9.5" width="8" height="3" rx="1" fill="#f2ede0"/>
+  <path d="M14 48 Q32 58 50 48" fill="none" stroke="#2dd4bf" stroke-width="2" opacity="0.5"/>
+</svg></span>
+  <span style="font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-top:1px;pointer-events:none;opacity:0.95;">POM</span>
 </button>
 <div id="drPomPanel" role="dialog" aria-label="DR POM assistant"
-  style="position:fixed;right:16px;bottom:84px;z-index:10051;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 110px));background:#12221f;color:#e8f0ed;border:1px solid #2a403b;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.45);display:none;flex-direction:column;overflow:hidden;font-family:inherit;">
+  style="position:fixed;right:16px;bottom:90px;left:auto;top:auto;z-index:10051;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 110px));background:#12221f;color:#e8f0ed;border:1px solid #2a403b;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.45);display:none;flex-direction:column;overflow:hidden;font-family:inherit;">
   <div class="drpom-head" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#0b3630,#14524a);color:#f2ede0;border-bottom:1px solid rgba(255,255,255,0.08);flex:none;">
-    <div class="drpom-avatar" style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none;">POM</div>
+    <div class="drpom-avatar" style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;line-height:0;">
+      <span style="display:flex;transform:scale(0.72);transform-origin:center;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+  <circle cx="32" cy="32" r="30" fill="#0b3630"/>
+  <ellipse cx="32" cy="38" rx="18" ry="16" fill="#e8b86d"/>
+  <ellipse cx="18" cy="28" rx="7" ry="9" fill="#c9954a"/>
+  <ellipse cx="46" cy="28" rx="7" ry="9" fill="#c9954a"/>
+  <circle cx="25" cy="36" r="2.2" fill="#1a1a1a"/>
+  <circle cx="39" cy="36" r="2.2" fill="#1a1a1a"/>
+  <ellipse cx="32" cy="42" rx="3.2" ry="2.2" fill="#5c3a2a"/>
+  <path d="M26 46 Q32 50 38 46" fill="none" stroke="#5c3a2a" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M20 14 h24 a4 4 0 0 1 4 4 v4 h-32 v-4 a4 4 0 0 1 4-4z" fill="#f2ede0"/>
+  <path d="M22 14 h20 v-3 a6 6 0 0 0-20 0z" fill="#f2ede0"/>
+  <circle cx="32" cy="11" r="3.5" fill="#e74c3c"/>
+  <rect x="30.5" y="7" width="3" height="8" rx="1" fill="#f2ede0"/>
+  <rect x="28" y="9.5" width="8" height="3" rx="1" fill="#f2ede0"/>
+  <path d="M14 48 Q32 58 50 48" fill="none" stroke="#2dd4bf" stroke-width="2" opacity="0.5"/>
+</svg></span>
+    </div>
     <div class="titles" style="flex:1;min-width:0;">
       <b style="display:block;font-size:14px;">DR POM</b>
-      <small style="display:block;font-size:11px;opacity:0.85;">DR CARE guide · live counts &amp; how-to</small>
+      <small style="display:block;font-size:11px;opacity:0.85;">Dog doctor · live counts &amp; how-to</small>
     </div>
     <button type="button" id="drPomClose" aria-label="Close" style="background:transparent;border:none;color:#c7dcd5;font-size:22px;cursor:pointer;line-height:1;padding:4px 8px;">×</button>
   </div>
@@ -19635,5 +19752,6 @@ function showSwUpdateToast(reg){
     <button type="button" id="drPomSend" style="border:none;border-radius:10px;padding:0 14px;cursor:pointer;font-weight:700;font-size:13px;background:#14524a;color:#fff;font-family:inherit;">Send</button>
   </div>
 </div>
+
 </body>
 </html>
