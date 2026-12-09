@@ -6945,13 +6945,9 @@ tbody td.name{ text-align: left !important; font-weight: 650 !important; }
 }
 
 
-/* ========== Row actions — sticky right so ACTION stays visible while scrolling ========== */
+/* ========== Row actions — fixed in table cell (not sticky) ========== */
 .team-group table tbody tr[data-id] > td{
   vertical-align: middle !important;
-}
-.team-group .table-wrap,
-.team-group .table-scroll{
-  overflow-x: auto !important;
 }
 .team-group table thead th:last-child,
 .team-group table tbody td.row-actions{
@@ -6961,27 +6957,16 @@ tbody td.name{ text-align: left !important; font-weight: 650 !important; }
   padding: 4px 6px !important;
   text-align: center !important;
   vertical-align: middle !important;
-  position: sticky !important;
-  right: 0 !important;
+  position: static !important;
+  right: auto !important;
   left: auto !important;
   top: auto !important;
   bottom: auto !important;
-  z-index: 6 !important;
-  box-shadow: -6px 0 12px rgba(15,23,42,0.12) !important;
-  background: var(--card) !important;
+  z-index: auto !important;
+  box-shadow: none !important;
+  background: transparent !important;
 }
 .team-group table thead th:last-child{
-  background: var(--table-head) !important;
-  z-index: 7 !important;
-  position: sticky !important;
-  right: 0 !important;
-}
-body.dark .team-group table thead th:last-child,
-body.dark .team-group table tbody td.row-actions{
-  background: #0f172a !important;
-  box-shadow: -6px 0 12px rgba(0,0,0,0.35) !important;
-}
-.team-group table tbody tr:hover td.row-actions{
   background: var(--table-head) !important;
 }
 .team-group td.row-actions{
@@ -7918,8 +7903,6 @@ body.dark .ux-menu-item:hover {
 .ux-row-panel:not([hidden]),
 .ux-row-panel.is-open {
   display: block !important;
-  z-index: 5000 !important;
-  pointer-events: auto !important;
 }
 body.dark .ux-row-panel {
   background: #111827 !important;
@@ -7948,20 +7931,6 @@ body.dark .ux-row-panel .ux-menu-item:hover {
 .ux-row-panel .ux-menu-item.ux-danger {
   color: #dc2626 !important;
 }
-
-/* Action ⋯ always clickable */
-td.row-actions, td.row-actions * {
-  pointer-events: auto !important;
-}
-.icon-btn.ux-row-toggle {
-  cursor: pointer !important;
-  pointer-events: auto !important;
-  z-index: 5 !important;
-  position: relative !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
-}
-
 
 
 /* MCA file attachment card */
@@ -9315,653 +9284,6 @@ body.dark header .stat.stat-warn .lbl{
   }
 }
 
-
-/* ===== DR CARE System Assistant ===== */
-#drcareAssistFab{
-  position:fixed; right:18px; bottom:18px; z-index:9000;
-  width:56px; height:56px; border-radius:50%;
-  border:none; cursor:pointer;
-  background:linear-gradient(145deg,#0f766e,#0d9488);
-  color:#fff; font-size:22px; font-weight:800;
-  box-shadow:0 12px 32px rgba(15,118,110,.45);
-  display:flex; align-items:center; justify-content:center;
-}
-#drcareAssistFab:hover{ transform:scale(1.05); }
-#drcareAssistPanel{
-  position:fixed; right:18px; bottom:84px; z-index:9001;
-  width:min(400px, calc(100vw - 24px)); height:min(520px, calc(100vh - 120px));
-  background:var(--card,#0b1220); color:var(--ink,#e2e8f0);
-  border:1px solid var(--line,#334155); border-radius:18px;
-  box-shadow:0 24px 60px rgba(0,0,0,.4);
-  display:none; flex-direction:column; overflow:hidden;
-}
-#drcareAssistPanel.open{ display:flex; }
-.drcare-assist-head{
-  padding:12px 14px; border-bottom:1px solid var(--line,#334155);
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
-  background:linear-gradient(135deg,rgba(15,118,110,.25),transparent);
-}
-.drcare-assist-head h3{ margin:0; font-size:14px; font-weight:800; }
-.drcare-assist-head .sub{ font-size:11px; color:var(--muted,#94a3b8); margin-top:2px; }
-.drcare-assist-msgs{
-  flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px;
-}
-.drcare-assist-bubble{
-  max-width:92%; padding:10px 12px; border-radius:14px; font-size:13px; line-height:1.45;
-  white-space:pre-wrap; word-break:break-word;
-}
-.drcare-assist-bubble.bot{
-  align-self:flex-start; background:rgba(15,118,110,.12); border:1px solid rgba(15,118,110,.25);
-}
-.drcare-assist-bubble.user{
-  align-self:flex-end; background:rgba(51,65,85,.5); border:1px solid #334155;
-}
-.drcare-assist-foot{
-  border-top:1px solid var(--line,#334155); padding:10px; display:flex; gap:8px;
-}
-.drcare-assist-foot input{
-  flex:1; border-radius:12px; border:1px solid var(--line,#334155);
-  background:var(--table-head,#111827); color:inherit; padding:10px 12px; font-size:13px;
-}
-.drcare-assist-foot button{
-  border:none; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer;
-  background:#0f766e; color:#fff;
-}
-.drcare-assist-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 8px; }
-.drcare-assist-chips button{
-  border:1px solid var(--line,#334155); background:transparent; color:inherit;
-  border-radius:999px; padding:4px 10px; font-size:11px; cursor:pointer;
-}
-.drcare-assist-chips button:hover{ border-color:#0f766e; color:#5eead4; }
-
-
-/* Pomeranian doctor mascot animation */
-#drcareAssistFab{
-  width: 58px !important;
-  height: 58px !important;
-  padding: 0 !important;
-  overflow: visible !important;
-  background: linear-gradient(145deg, #0f766e, #0d9488) !important;
-}
-#drcareAssistFab .drcare-mascot{
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  animation: mascot-bob 2.4s ease-in-out infinite;
-  transform-origin: 50% 80%;
-}
-#drcareAssistFab .drcare-mascot-svg{
-  display: block;
-  filter: drop-shadow(0 2px 2px rgba(0,0,0,.15));
-}
-#drcareAssistFab .mascot-eyes{
-  animation: mascot-blink 3.2s ease-in-out infinite;
-  transform-origin: 32px 27px;
-}
-#drcareAssistFab .mascot-ear-l{
-  animation: mascot-ear-l 2.4s ease-in-out infinite;
-  transform-origin: 18px 22px;
-}
-#drcareAssistFab .mascot-ear-r{
-  animation: mascot-ear-r 2.4s ease-in-out infinite;
-  transform-origin: 46px 22px;
-}
-#drcareAssistFab .mascot-steth{
-  animation: mascot-steth 2.4s ease-in-out infinite;
-}
-#drcareAssistFab:hover .drcare-mascot{
-  animation-duration: 1.2s;
-}
-@keyframes mascot-bob{
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-3px) rotate(2deg); }
-}
-@keyframes mascot-blink{
-  0%, 42%, 48%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(0.08); }
-}
-@keyframes mascot-ear-l{
-  0%, 100% { transform: rotate(-20deg); }
-  50% { transform: rotate(-28deg); }
-}
-@keyframes mascot-ear-r{
-  0%, 100% { transform: rotate(20deg); }
-  50% { transform: rotate(28deg); }
-}
-@keyframes mascot-steth{
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.85; }
-}
-
-
-/* ========== Doc Pom Assistant — refined UI ========== */
-#drcareAssistFab{
-  position: fixed !important;
-  right: 20px !important;
-  bottom: 20px !important;
-  z-index: 9000 !important;
-  width: 56px !important;
-  height: 56px !important;
-  border-radius: 16px !important;
-  border: 1px solid rgba(255,255,255,0.18) !important;
-  cursor: pointer !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background: linear-gradient(160deg, #0f766e 0%, #0d9488 55%, #115e59 100%) !important;
-  box-shadow:
-    0 10px 28px rgba(15, 118, 110, 0.35),
-    0 2px 6px rgba(15, 23, 42, 0.12) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transition: transform .18s ease, box-shadow .18s ease !important;
-  overflow: visible !important;
-}
-#drcareAssistFab:hover{
-  transform: translateY(-2px) scale(1.03) !important;
-  box-shadow: 0 14px 32px rgba(15, 118, 110, 0.42) !important;
-}
-#drcareAssistFab:active{ transform: translateY(0) scale(0.98) !important; }
-#drcareAssistFab .drcare-mascot{
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  animation: pomdoc-bob 2.8s ease-in-out infinite !important;
-  transform-origin: 50% 85% !important;
-}
-#drcareAssistFab .drcare-mascot-svg{
-  width: 36px !important;
-  height: 36px !important;
-  display: block !important;
-  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.12)) !important;
-}
-#drcareAssistFab .mascot-eyes{
-  animation: pomdoc-blink 3.6s ease-in-out infinite !important;
-  transform-origin: 32px 27px !important;
-}
-@keyframes pomdoc-bob{
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-@keyframes pomdoc-blink{
-  0%, 44%, 50%, 100% { transform: scaleY(1); }
-  47% { transform: scaleY(0.1); }
-}
-
-#drcareAssistPanel{
-  position: fixed !important;
-  right: 20px !important;
-  bottom: 86px !important;
-  z-index: 9001 !important;
-  width: min(380px, calc(100vw - 28px)) !important;
-  height: min(560px, calc(100vh - 110px)) !important;
-  display: none !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  border-radius: 20px !important;
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  background: #f8fafc !important;
-  color: #0f172a !important;
-  box-shadow:
-    0 24px 64px rgba(15, 23, 42, 0.18),
-    0 4px 16px rgba(15, 23, 42, 0.06) !important;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif !important;
-}
-#drcareAssistPanel.open{ display: flex !important; }
-body.dark #drcareAssistPanel{
-  background: #0b1220 !important;
-  color: #e2e8f0 !important;
-  border-color: rgba(148, 163, 184, 0.12) !important;
-}
-
-.drcare-assist-head{
-  flex: none !important;
-  padding: 14px 16px 12px !important;
-  display: flex !important;
-  align-items: flex-start !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  background: linear-gradient(180deg, rgba(15, 118, 110, 0.08), transparent) !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
-}
-body.dark .drcare-assist-head{
-  background: linear-gradient(180deg, rgba(20, 184, 166, 0.1), transparent) !important;
-  border-bottom-color: rgba(148, 163, 184, 0.1) !important;
-}
-.drcare-assist-head h3{
-  margin: 0 !important;
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.02em !important;
-  color: inherit !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-}
-.drcare-assist-head .sub{
-  margin-top: 3px !important;
-  font-size: 11.5px !important;
-  line-height: 1.35 !important;
-  color: #64748b !important;
-  font-weight: 500 !important;
-}
-body.dark .drcare-assist-head .sub{ color: #94a3b8 !important; }
-#drcareAssistClose{
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 10px !important;
-  border: none !important;
-  background: rgba(15, 23, 42, 0.04) !important;
-  color: #64748b !important;
-  font-size: 14px !important;
-  cursor: pointer !important;
-  flex: none !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-#drcareAssistClose:hover{
-  background: rgba(15, 23, 42, 0.08) !important;
-  color: #0f172a !important;
-}
-body.dark #drcareAssistClose{
-  background: rgba(148, 163, 184, 0.08) !important;
-  color: #94a3b8 !important;
-}
-
-.drcare-assist-chips{
-  flex: none !important;
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  gap: 6px !important;
-  padding: 10px 14px !important;
-  overflow-x: auto !important;
-  scrollbar-width: none !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.05) !important;
-}
-.drcare-assist-chips::-webkit-scrollbar{ display: none !important; }
-.drcare-assist-chips button{
-  flex: none !important;
-  border: 1px solid rgba(15, 118, 110, 0.18) !important;
-  background: #fff !important;
-  color: #0f766e !important;
-  border-radius: 999px !important;
-  padding: 6px 11px !important;
-  font-size: 11.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.01em !important;
-  cursor: pointer !important;
-  white-space: nowrap !important;
-  transition: background .15s ease, border-color .15s ease !important;
-}
-.drcare-assist-chips button:hover{
-  background: rgba(15, 118, 110, 0.08) !important;
-  border-color: rgba(15, 118, 110, 0.35) !important;
-}
-body.dark .drcare-assist-chips button{
-  background: rgba(15, 23, 42, 0.5) !important;
-  color: #5eead4 !important;
-  border-color: rgba(45, 212, 191, 0.2) !important;
-}
-
-.drcare-assist-msgs{
-  flex: 1 1 auto !important;
-  overflow-y: auto !important;
-  padding: 14px 14px 8px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  background: transparent !important;
-}
-.drcare-assist-bubble{
-  max-width: 88% !important;
-  padding: 10px 13px !important;
-  border-radius: 14px !important;
-  font-size: 13px !important;
-  line-height: 1.5 !important;
-  white-space: pre-wrap !important;
-  word-break: break-word !important;
-  letter-spacing: -0.01em !important;
-}
-.drcare-assist-bubble.bot{
-  align-self: flex-start !important;
-  background: #fff !important;
-  color: #1e293b !important;
-  border: 1px solid rgba(15, 23, 42, 0.06) !important;
-  border-bottom-left-radius: 5px !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-}
-body.dark .drcare-assist-bubble.bot{
-  background: #111827 !important;
-  color: #e2e8f0 !important;
-  border-color: rgba(148, 163, 184, 0.1) !important;
-}
-.drcare-assist-bubble.user{
-  align-self: flex-end !important;
-  background: #0f766e !important;
-  color: #ecfdf5 !important;
-  border: none !important;
-  border-bottom-right-radius: 5px !important;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25) !important;
-}
-
-.drcare-assist-foot{
-  flex: none !important;
-  display: flex !important;
-  gap: 8px !important;
-  padding: 12px 14px 14px !important;
-  border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
-  background: rgba(255,255,255,0.72) !important;
-  backdrop-filter: blur(8px) !important;
-}
-body.dark .drcare-assist-foot{
-  background: rgba(11, 18, 32, 0.85) !important;
-  border-top-color: rgba(148, 163, 184, 0.1) !important;
-}
-.drcare-assist-foot input{
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  height: 42px !important;
-  border-radius: 12px !important;
-  border: 1px solid rgba(15, 23, 42, 0.1) !important;
-  background: #fff !important;
-  color: #0f172a !important;
-  padding: 0 14px !important;
-  font-size: 13px !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-.drcare-assist-foot input:focus{
-  border-color: rgba(15, 118, 110, 0.45) !important;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
-}
-body.dark .drcare-assist-foot input{
-  background: #0f172a !important;
-  color: #e2e8f0 !important;
-  border-color: rgba(148, 163, 184, 0.15) !important;
-}
-.drcare-assist-foot button#drcareAssistSend{
-  flex: none !important;
-  height: 42px !important;
-  padding: 0 16px !important;
-  border: none !important;
-  border-radius: 12px !important;
-  background: #0f766e !important;
-  color: #fff !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  letter-spacing: -0.01em !important;
-}
-.drcare-assist-foot button#drcareAssistSend:hover{
-  background: #0d9488 !important;
-}
-
-.drcare-mascot-inline{
-  display: inline-flex !important;
-  width: 22px !important;
-  height: 22px !important;
-  border-radius: 7px !important;
-  background: linear-gradient(145deg, #0f766e, #14b8a6) !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-size: 12px !important;
-  line-height: 1 !important;
-}
-
-
-/* Doc Pom mascot — sharp & larger */
-#drcareAssistFab{
-  width: 64px !important;
-  height: 64px !important;
-  border-radius: 18px !important;
-  background: linear-gradient(165deg, #0f766e 0%, #0d9488 100%) !important;
-  box-shadow: 0 12px 28px rgba(15, 118, 110, 0.4) !important;
-  image-rendering: auto !important;
-}
-#drcareAssistFab .docpom-svg{
-  width: 50px !important;
-  height: 50px !important;
-  display: block !important;
-  shape-rendering: geometricPrecision !important;
-  /* no blurry filters */
-  filter: none !important;
-}
-#drcareAssistFab:hover{
-  transform: translateY(-3px) scale(1.04) !important;
-}
-
-
-/* Doc Pom — Dokie-style panel */
-#drcareAssistPanel{
-  background: #0f1419 !important;
-  color: #e7ecf1 !important;
-  border: 1px solid rgba(255,255,255,0.08) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.45) !important;
-}
-#drcareAssistPanel .drcare-assist-head{
-  background: transparent !important;
-  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
-  padding: 12px 14px !important;
-}
-#drcareAssistPanel .drcare-assist-head h3{
-  font-size: 14px !important;
-  font-weight: 650 !important;
-  color: #f1f5f9 !important;
-}
-#drcareAssistPanel .drcare-assist-head .sub{
-  color: #8b9aab !important;
-  font-size: 11px !important;
-}
-#drcareAssistClose{
-  background: transparent !important;
-  color: #8b9aab !important;
-  border-radius: 8px !important;
-}
-#drcareAssistClose:hover{
-  background: rgba(255,255,255,0.06) !important;
-  color: #fff !important;
-}
-#drcareAssistPanel .drcare-assist-chips{
-  display: none !important; /* chips become in-message suggestions like Dokie */
-}
-#drcareAssistPanel .drcare-assist-msgs{
-  padding: 8px 14px 12px !important;
-  gap: 12px !important;
-}
-#drcareAssistPanel .drcare-assist-bubble.bot{
-  background: #1a222d !important;
-  color: #e7ecf1 !important;
-  border: none !important;
-  border-radius: 14px !important;
-  border-bottom-left-radius: 4px !important;
-  box-shadow: none !important;
-  max-width: 95% !important;
-  font-size: 13.5px !important;
-  line-height: 1.55 !important;
-}
-#drcareAssistPanel .drcare-assist-bubble.user{
-  background: #0f766e !important;
-  color: #ecfdf5 !important;
-  border-radius: 14px !important;
-  border-bottom-right-radius: 4px !important;
-  max-width: 90% !important;
-}
-#drcareAssistPanel .drcare-assist-foot{
-  background: transparent !important;
-  border-top: 1px solid rgba(255,255,255,0.06) !important;
-  padding: 10px 12px 12px !important;
-}
-#drcareAssistPanel .drcare-assist-foot input{
-  background: #1a222d !important;
-  border: 1px solid rgba(255,255,255,0.08) !important;
-  color: #e7ecf1 !important;
-  border-radius: 12px !important;
-  height: 44px !important;
-}
-#drcareAssistPanel .drcare-assist-foot input::placeholder{ color: #6b7c8f !important; }
-#drcareAssistPanel .drcare-assist-foot input:focus{
-  border-color: rgba(20,184,166,0.45) !important;
-  box-shadow: 0 0 0 3px rgba(20,184,166,0.12) !important;
-}
-#drcareAssistSend{
-  background: #0f766e !important;
-  border-radius: 12px !important;
-  height: 44px !important;
-  min-width: 72px !important;
-}
-.docpom-suggest{
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
-  align-self: stretch;
-}
-.docpom-suggest button{
-  text-align: left;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: transparent;
-  color: #c5d0db;
-  border-radius: 999px;
-  padding: 10px 14px;
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background .15s, border-color .15s;
-}
-.docpom-suggest button:hover{
-  background: rgba(255,255,255,0.05);
-  border-color: rgba(45,212,191,0.35);
-  color: #ecfdf5;
-}
-.docpom-disclaimer{
-  font-size: 10.5px;
-  color: #6b7c8f;
-  text-align: center;
-  padding: 0 12px 8px;
-}
-
-
-/* ===== Doc Pom launcher (Dokie-style) ===== */
-#drcareAssistLauncher{
-  position: fixed !important;
-  right: 16px !important;
-  bottom: 16px !important;
-  z-index: 9000 !important;
-  pointer-events: none !important;
-}
-#drcareAssistLauncher #drcareAssistFab{
-  pointer-events: auto !important;
-  position: relative !important;
-  right: auto !important;
-  bottom: auto !important;
-  width: auto !important;
-  height: auto !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  gap: 2px !important;
-  cursor: pointer !important;
-  transform: none !important;
-}
-#drcareAssistLauncher #drcareAssistFab:hover{
-  transform: translateY(-3px) !important;
-  filter: drop-shadow(0 10px 18px rgba(15,118,110,0.25));
-}
-#drcareAssistLauncher .docpom-full{
-  display: block !important;
-  width: 78px !important;
-  height: 86px !important;
-  filter: none !important;
-  animation: docpom-float 3s ease-in-out infinite !important;
-}
-@keyframes docpom-float{
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-#drcareAssistLauncher .docpom-ask-pill{
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: #0f766e !important;
-  color: #ecfdf5 !important;
-  font-size: 12.5px !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em !important;
-  padding: 8px 14px !important;
-  border-radius: 999px !important;
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.35) !important;
-  white-space: nowrap !important;
-  border: 1px solid rgba(255,255,255,0.12) !important;
-  font-family: Inter, system-ui, sans-serif !important;
-}
-
-/* Panel refinements */
-#drcareAssistPanel{
-  right: 16px !important;
-  bottom: 120px !important;
-  width: min(360px, calc(100vw - 24px)) !important;
-  height: min(520px, calc(100vh - 140px)) !important;
-  border-radius: 18px !important;
-  background: #12181f !important;
-  border: 1px solid rgba(255,255,255,0.07) !important;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.5) !important;
-}
-#drcareAssistPanel .drcare-assist-head{
-  padding: 14px 16px !important;
-}
-#drcareAssistPanel .drcare-assist-head h3{
-  font-size: 15px !important;
-  font-weight: 700 !important;
-}
-#drcareAssistPanel .drcare-assist-msgs{
-  padding: 6px 14px 10px !important;
-}
-#drcareAssistPanel .drcare-assist-bubble.bot{
-  background: #1c2430 !important;
-  padding: 12px 14px !important;
-  font-size: 13.5px !important;
-  line-height: 1.55 !important;
-}
-#drcareAssistPanel .drcare-assist-bubble.user{
-  background: #0f766e !important;
-  padding: 10px 14px !important;
-}
-.docpom-suggest button{
-  border-radius: 999px !important;
-  padding: 11px 14px !important;
-  font-size: 13px !important;
-  border-color: rgba(255,255,255,0.14) !important;
-}
-#drcareAssistPanel .drcare-assist-foot input{
-  background: #1c2430 !important;
-  border-radius: 14px !important;
-  height: 46px !important;
-  font-size: 13.5px !important;
-}
-#drcareAssistSend{
-  height: 46px !important;
-  border-radius: 14px !important;
-  padding: 0 18px !important;
-  font-weight: 700 !important;
-}
-.docpom-disclaimer{
-  font-size: 10.5px !important;
-  color: #6b7c8f !important;
-  padding: 4px 14px 10px !important;
-  line-height: 1.35 !important;
-}
-
 </style>
 </head>
 <body>
@@ -10201,6 +9523,7 @@ body.dark .drcare-assist-foot input{
         <button class="btn bulk-chip" type="button" id="bulkRiceYes">Rice ✓</button>
         <button class="btn bulk-chip" type="button" id="bulkLabYes">Lab ✓</button>
         <button class="btn bulk-chip" type="button" id="bulkMedYes">Meds ✓</button>
+        <button class="btn bulk-chip" type="button" id="bulkMcaYes">MCA ✓</button>
       </div>
       <div class="bulk-divider" aria-hidden="true"></div>
       <div class="bulk-group">
@@ -10216,6 +9539,14 @@ body.dark .drcare-assist-foot input{
           <option value="registered">Registered</option>
           <option value="registered_other">Other facility</option>
         </select>
+      </div>
+      <div class="bulk-divider" aria-hidden="true"></div>
+      <div class="bulk-group bulk-group-t1">
+        <span class="bulk-group-label">T1</span>
+        <select id="bulkT1By" class="bulk-select" title="T1 submitted by">
+          <option value="">Submitted by…</option>
+        </select>
+        <input type="date" id="bulkT1Date" class="bulk-date" title="T1 submitted date" aria-label="T1 submitted date">
       </div>
       <div class="bulk-divider" aria-hidden="true"></div>
       <div class="bulk-group bulk-group-end">
@@ -10265,8 +9596,7 @@ body.dark .drcare-assist-foot input{
         <select id="f_encodedBy"></select>
         <div class="field-hint">Who encoded this patient. Manage extra names via <b>Users</b> (admin).</div>
       </div>
-      <!-- Hidden: claim/date fields still in DOM for save defaults (not shown in form) -->
-      <div style="display:none" aria-hidden="true">
+      <div>
         <label>Status of claim</label>
         <select id="f_claim">
           <option value="pending">Pending</option>
@@ -10274,10 +9604,16 @@ body.dark .drcare-assist-foot input{
           <option value="t2">T2 Submitted</option>
           <option value="missed24">Missed 24h</option>
         </select>
+      </div>
+      <div>
         <label>Date encoded</label>
         <input type="date" id="f_dateEncoded">
+      </div>
+      <div>
         <label>T1 submitted date</label>
         <input type="date" id="f_dateT1">
+      </div>
+      <div>
         <label>T2 submitted date</label>
         <input type="date" id="f_dateT2">
       </div>
@@ -10357,6 +9693,9 @@ body.dark .drcare-assist-foot input{
         </div>
         <label>Name</label>
         <input type="text" id="tm_name" placeholder="e.g. Tacloban Mobile">
+        <label for="tm_executed" style="margin-top:10px;display:block;">Date executed</label>
+        <input type="date" id="tm_executed" title="Date this mobile / site / walk-in was executed">
+        <div class="field-hint" style="margin-top:4px;">When this mobile or site was run (mission / encoding day).</div>
       </div>
       <div class="full">
         <label>Site location (GPS)</label>
@@ -11754,6 +11093,45 @@ function setTeamMonth(name, ym){
   teamMeta[name] = Object.assign({}, teamMeta[name] || {}, { month: m });
   saveTeamMeta();
 }
+function setTeamExecuted(name, isoDate){
+  if(!name) return;
+  const d = String(isoDate || '').slice(0, 10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+  teamMeta[name] = Object.assign({}, teamMeta[name] || {}, { executed: d });
+  saveTeamMeta();
+}
+function getTeamExecuted(name){
+  if(!name) return '';
+  try{
+    const ex = teamMeta[name] && teamMeta[name].executed;
+    if(ex && /^\d{4}-\d{2}-\d{2}$/.test(String(ex))) return String(ex);
+  }catch(e){}
+  // Backfill: earliest patient encoded date on this site
+  try{
+    let best = '';
+    (state.patients || []).forEach(p=>{
+      if(!p || p.deleted || p.team !== name) return;
+      const d = (p.dateEncoded || p.dateSubmitted || '').slice(0, 10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      if(!best || d < best) best = d;
+    });
+    if(best){
+      teamMeta[name] = Object.assign({}, teamMeta[name] || {}, { executed: best });
+      saveTeamMeta();
+      return best;
+    }
+  }catch(e){}
+  return '';
+}
+function formatTeamExecuted(name){
+  const d = getTeamExecuted(name);
+  if(!d) return '';
+  try{
+    const dt = new Date(d + 'T12:00:00');
+    if(isNaN(dt.getTime())) return d;
+    return dt.toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+  }catch(e){ return d; }
+}
 function getTeamMonth(name){
   if(!name) return '';
   const metaM = teamMeta[name] && teamMeta[name].month;
@@ -12533,6 +11911,7 @@ function renderAll(){
           <span class="chev" aria-hidden="true">▾</span>
           <div class="team-title-block">
             <h2 title="${escapeAttr(team)}">${escapeHtml(team)} <span class="type-badge ${getTeamType(team)}">${teamTypeLabel(getTeamType(team))}</span></h2>
+            ${(typeof formatTeamExecuted === 'function' && formatTeamExecuted(team)) ? `<span class="executed-badge" title="Date this site / mobile was executed">${escapeHtml(formatTeamExecuted(team))}</span>` : ''}
             <span class="photo-pct">${photoPctForTeam(team, allRows)}</span>
             <span class="count" title="${totalFiltered !== totalInTeam ? (totalInTeam + ' this month · ' + totalFiltered + ' match filters') : ''}">${totalFiltered} patient${totalFiltered===1?'':'s'}${monthVal && totalFiltered===totalInTeam ? ' this month' : (totalFiltered !== totalInTeam ? ' matching' : '')}</span>
             ${staffList.length ? `<button class="staff-toggle" type="button" data-staff-popup="${escapeAttr(team)}">${icon('users',12)} ${staffList.length} staff</button>` : ''}
@@ -12571,12 +11950,15 @@ function renderAll(){
             <tr>
               <th class="col-select"><input type="checkbox" class="select-all-page" data-team="${escapeAttr(team)}" title="Select all on this page" aria-label="Select all on this page"></th>
               <th>Patient name</th><th>PhilHealth ID</th><th class="col-secondary">Date of birth</th><th>Status</th><th>Facility</th>
-              <th class="col-secondary">Duplicate</th>
+              <th class="col-secondary" title="MCA on file">MCA</th>
+              <th title="System used to encode / submit this patient">System</th>
+              <th class="col-secondary">T1 date</th><th class="col-secondary">T2 date</th>
+              <th class="col-secondary">24h</th><th class="col-secondary">T1 by</th><th class="col-secondary">T2 by</th><th class="col-secondary">Duplicate</th>
               <th>Rice</th><th>Lab</th><th>Meds</th><th>Action</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="11" class="empty-state" style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5;">${
+            ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="18" class="empty-state" style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5;">${
               totalInTeam > 0 && totalFiltered === 0
                 ? `No patients match the current filters (${totalInTeam} on this site this month). Clear search or status filters to see them.`
                 : (monthVal
@@ -12810,14 +12192,21 @@ function rowHtml(p){
         ${Object.entries(statusLabel).map(([k,v])=>`<option value="${k}" ${p.status===k?'selected':''}>${v}</option>`).join('')}
       </select></td>
       ${facilityCellHtml(p)}
+      <td style="text-align:center"><input type="checkbox" data-field="mca" ${p.mca?'checked':''}></td>
+      <td style="min-width:96px;text-align:center;">${typeof systemSelectHtml==='function' ? systemSelectHtml(p,'claimSystem') : '—'}</td>
+      <td class="datecell"><input type="date" data-field="dateT1" value="${p.dateT1||p.dateSubmitted||''}" style="border:none; background:transparent; font-family:inherit; font-size:12px; color:var(--muted); width:126px; text-align:center;" title="T1 submitted date"></td>
+      <td class="datecell"><input type="date" data-field="dateT2" value="${p.dateT2||''}" style="border:none; background:transparent; font-family:inherit; font-size:12px; color:var(--muted); width:126px; text-align:center;" title="T2 submitted date"></td>
+      <td style="text-align:center"><input type="checkbox" data-field="within24" ${p.within24?'checked':''}></td>
+      <td style="min-width:120px;text-align:center;">${typeof encoderSelectHtml==='function' ? encoderSelectHtml(p,'t1By') : '—'}</td>
+      <td style="min-width:120px;text-align:center;">${typeof encoderSelectHtml==='function' ? encoderSelectHtml(p,'t2By') : '—'}</td>
       <td style="text-align:center">${dup ? `<span class="dup-tag dup-flag" title="Also registered under ${escapeAttr(dupTeam)}">Duplicate at ${escapeHtml(dupTeam)}</span>` : `<span class="dup-tag dup-new">${icon('check',12)} New record</span>`}</td>
       <td style="text-align:center"><input type="checkbox" data-field="rice" ${p.rice?'checked':''}></td>
       <td style="text-align:center"><input type="checkbox" data-field="lab" ${p.lab?'checked':''}></td>
       <td style="text-align:center"><input type="checkbox" data-field="medicine" ${p.medicine?'checked':''}></td>
       <td class="row-actions">
         <div class="row-actions-inner ux-row-menu">
-          <button type="button" class="icon-btn ux-row-toggle" data-row-menu="${p.id}" title="Actions — open menu" aria-haspopup="true" aria-expanded="false" style="pointer-events:auto;cursor:pointer;z-index:8;position:relative;">⋯</button>
-          <div class="ux-row-panel" hidden data-row-panel="${p.id}" role="menu">
+          <button type="button" class="icon-btn ux-row-toggle" data-row-menu="${p.id}" title="Actions" aria-haspopup="true">⋯</button>
+          <div class="ux-row-panel" hidden data-row-panel="${p.id}">
             <button type="button" class="ux-menu-item" data-open-drawer="${p.id}">Open details</button>
             <button type="button" class="ux-menu-item" data-edit="${p.id}">${canEdit()?'Edit full form':'View form'}</button>
             ${canEdit() ? (p.deleted
@@ -13365,7 +12754,7 @@ document.getElementById('bulkVitYes')?.addEventListener('click', ()=>{
 document.getElementById('bulkRefYes')?.addEventListener('click', ()=>{
   applyBulkChange(p => { p.referral = true; });
 });
-document.getElementById('bulkMcaYes')?.addEventListener('click', ()=>{
+document.getElementById('bulkMcaYes').addEventListener('click', ()=>{
   applyBulkChange(p => { p.mca = true; });
 });
 document.getElementById('bulkClaim').addEventListener('change', e=>{
@@ -13972,6 +13361,11 @@ function openTeamModal(existingName){
   editingTeamOriginalName = existingName || null;
   document.getElementById('teamModalTitle').textContent = existingName ? 'Edit site / walk-in day' : 'Add site / walk-in day';
   document.getElementById('tm_name').value = existingName || '';
+  const _exEl = document.getElementById('tm_executed');
+  if(_exEl){
+    const existingEx = existingName ? (typeof getTeamExecuted === 'function' ? getTeamExecuted(existingName) : '') : '';
+    _exEl.value = existingEx || new Date().toISOString().slice(0,10);
+  }
   const _tt = existingName ? getTeamType(existingName) : 'mobile';
   const _rm = document.getElementById('tm_type_mobile');
   const _rw = document.getElementById('tm_type_walkin');
@@ -14030,9 +13424,24 @@ document.getElementById('tm_saveBtn').addEventListener('click', ()=>{
   if(document.getElementById('tm_type_walkin') && document.getElementById('tm_type_walkin').checked) typ = 'walkin';
   else if(document.getElementById('tm_type_profiling') && document.getElementById('tm_type_profiling').checked) typ = 'profiling';
   if(editingTeamOriginalName && editingTeamOriginalName !== name && teamMeta[editingTeamOriginalName]){
+    teamMeta[name] = Object.assign({}, teamMeta[editingTeamOriginalName], teamMeta[name] || {});
     delete teamMeta[editingTeamOriginalName];
   }
   setTeamType(name, typ);
+  // Date this mobile/site was executed
+  (function(){
+    var exEl = document.getElementById('tm_executed');
+    var ex = (exEl && exEl.value) ? String(exEl.value).slice(0,10) : '';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(ex)) ex = new Date().toISOString().slice(0,10);
+    if(typeof setTeamExecuted === 'function') setTeamExecuted(name, ex);
+    // Keep executed date when renaming
+    if(editingTeamOriginalName && editingTeamOriginalName !== name){
+      try{
+        var prevEx = teamMeta[editingTeamOriginalName] && teamMeta[editingTeamOriginalName].executed;
+        if(prevEx && (!exEl || !exEl.value) && typeof setTeamExecuted === 'function') setTeamExecuted(name, prevEx);
+      }catch(e){}
+    }
+  })();
   // Bind empty/new groups to the currently selected month so they don't appear on other months
   (function(){
     var mf = document.getElementById('monthFilter');
@@ -15758,7 +15167,7 @@ function renderDashboard(){
       <summary class="dash-guide-title">How to read this dashboard</summary>
       <ul>
         <li><b>Patients</b> — records in the current filter (period + site + staff).</li>
-        <li><b>Roster health</b> — totals, registration, and benefits in the current filter.</li>
+        <li><b>Claim quality</b> — % with MCA, T1, T2, or filed within 24h.</li>
         <li><b>T1 / T2 WAH·Bizbox</b> — submissions by system (set System on the patient row).</li>
         <li><b>Logged tasks</b> — manual duties (inquiries, RTOF, printed MCAs) via Log task.</li>
       </ul>
@@ -15769,8 +15178,11 @@ function renderDashboard(){
       <h4>Claim quality</h4>
       <p class="dash-sec-help">Share of patients in this filter.</p>
       <div class="dash-cards kpi-cards">
-        <div class="dash-card" title="Total patients in current filter"><div class="dc-num">${total}</div><div class="dc-lbl">Total patients<br><span class="kpi-sub">current filter</span></div></div>
-        <div class="dash-card accent-blue" title="Patients with pending claim status"><div class="dc-num">${typeof pendingClaim !== 'undefined' ? pendingClaim : scoped.filter(p=>p.claim==='pending'||!p.claim).length}</div><div class="dc-lbl">Pending claims<br><span class="kpi-sub">needs follow-up</span></div></div>
+        <div class="dash-card" title="Patients with digital MCA checked"><div class="dc-num">${pct(mcaCount)}</div><div class="dc-lbl">Has MCA photo<br><span class="kpi-sub">${mcaCount} of ${total}</span></div></div>
+        <div class="dash-card accent-green" title="Patients with T1 date or T1 submitter"><div class="dc-num">${pct(t1Count)}</div><div class="dc-lbl">Reached T1<br><span class="kpi-sub">${t1Count} of ${total}</span></div></div>
+        <div class="dash-card accent-purple" title="Patients with T2 date or T2 submitter"><div class="dc-num">${pct(t2Count)}</div><div class="dc-lbl">Reached T2<br><span class="kpi-sub">${t2Count} of ${total}</span></div></div>
+        <div class="dash-card accent-amber" title="Marked missed 24h"><div class="dc-num">${pct(missed24)}</div><div class="dc-lbl">Missed 24h<br><span class="kpi-sub">${missed24} of ${total}</span></div></div>
+        <div class="dash-card accent-blue" title="Submitted within 24h checkbox"><div class="dc-num">${pct(within24Count)}</div><div class="dc-lbl">Within 24h<br><span class="kpi-sub">${within24Count} of ${total}</span></div></div>
       </div>
     </div>`;
 
@@ -16553,47 +15965,20 @@ async function renderAdminUsers(){
     btn.addEventListener('click', async ()=>{
       const email = (btn.dataset.email || '').trim();
       const name = btn.dataset.name || email;
-      if(!email){
-        if(typeof showAppAlert === 'function') await showAppAlert('No email', 'This account has no email on file.');
-        else alert('No email on this account.');
-        return;
-      }
-      const ok = typeof showAppConfirm === 'function'
-        ? await showAppConfirm({
-            title: 'Send password reset?',
-            message: 'Send a password reset link to\n' + name + '\n(' + email + ')?\n\nThey must open the email and choose a new password.',
-            confirmLabel: 'Send reset email',
-            cancelLabel: 'Cancel',
-            info: true
-          })
-        : confirm('Send a password reset link to\n' + name + '\n(' + email + ')?\n\nThey must open the email and choose a new password.');
-      if(!ok) return;
+      if(!email){ alert('No email on this account.'); return; }
+      if(!confirm('Send a password reset link to\n' + name + '\n(' + email + ')?\n\nThey must open the email and choose a new password.')) return;
       btn.disabled = true;
       const prev = btn.textContent;
       btn.textContent = 'Sending…';
       try{
-        // Must match a Redirect URL in Supabase → Authentication → URL Configuration
-        const path = (location.pathname || '/').replace(/\/index\.html$/i, '/');
-        let redirectTo = location.origin + (location.pathname || '/');
-        // Prefer folder URL (GitHub Pages / Vercel) — avoid broken deep links
-        redirectTo = redirectTo.replace(/\/index\.html$/i, '/');
-        if(!redirectTo.endsWith('/')) redirectTo += '/';
+        const redirectTo = (location.origin + location.pathname).replace(/\/$/, '/') || location.href.split('#')[0];
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
         if(error) throw error;
         setSyncStatus('Reset email sent to ' + email, '');
-        if(typeof showAppAlert === 'function'){
-          await showAppAlert('Email sent', 'Password reset email sent to ' + email + '.\n\nAsk them to check inbox (and spam), open the link, then set a new password.');
-        } else {
-          alert('Password reset email sent to ' + email + '.\n\nAsk them to check inbox (and spam), open the link, then set a new password.');
-        }
+        alert('Password reset email sent to ' + email + '.\n\nAsk them to check inbox (and spam), open the link, then set a new password.');
       }catch(e){
         console.error(e);
-        const msg = String(e.message || e);
-        const hint = /redirect|url|whitelist|not allowed/i.test(msg)
-          ? '\n\nFix: In Supabase → Authentication → URL Configuration, add this site URL under Redirect URLs:\n' + location.origin
-          : '';
-        if(typeof showAppAlert === 'function') await showAppAlert('Could not send email', msg + hint);
-        else alert('Could not send reset email: ' + msg + hint);
+        alert('Could not send reset email: ' + (e.message || e));
       }finally{
         btn.disabled = false;
         btn.textContent = prev;
@@ -17487,8 +16872,7 @@ function renderMcaFileCard(dataUrl, meta){
         win.document.write('<!DOCTYPE html><html><head><title>' + String(name).replace(/</g,'') + '</title>' +
           '<style>html,body{margin:0;background:#0f172a;height:100%;display:grid;place-items:center}' +
           'img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body>' +
-          '<img src="' + dataUrl + '" alt="" style="max-width:100%;height:auto">' +
-        '</body></html>');
+          '<img src="' + dataUrl + '" alt=""></body></html>');
         win.document.close();
       } else if(kind === 'pdf' || String(dataUrl).startsWith('data:application/pdf')){
         win.location.href = dataUrl;
@@ -19178,6 +18562,18 @@ function printMcaPackets(ids){
 #filterSite option:checked{
   /* value attr not live for select; use class via JS optional */
 }
+
+.executed-badge{
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; font-weight:600; font-family:'IBM Plex Mono',monospace;
+  color:var(--muted); background:var(--table-head); border:1px solid var(--line);
+  padding:2px 8px; border-radius:999px; white-space:nowrap; flex:none;
+}
+.executed-badge::before{ content:"📅"; font-size:10px; }
+body.dark .executed-badge{
+  background:rgba(255,255,255,0.06); color:#c7dcd5; border-color:var(--line);
+}
+.team-title-block .executed-badge{ margin-left:2px; }
 </style>
 </head>
 <body>
@@ -19193,7 +18589,6 @@ function printMcaPackets(ids){
 
 /* Bulk: add print selected to bulk bar if present */
 (function addBulkPrint(){
-  try{
   const endGroup = document.querySelector('#bulkBar .bulk-group-end') || document.querySelector('#bulkBar .bulk-actions');
   if(!endGroup || document.getElementById('bulkPrintMca')) return;
   const btn = document.createElement('button');
@@ -19207,8 +18602,7 @@ function printMcaPackets(ids){
     ids.forEach(addToPrintQueue);
     printMcaPackets(ids);
   });
-  endGroup.appendChild(btn);
-  }catch(e){ console.warn('addBulkPrint', e); }
+  actions.appendChild(btn);
 })();
 
 /* Better empty state with CTA */
@@ -19602,10 +18996,11 @@ async function beatPresence(){
     }).eq('id', currentUser.id);
   }catch(e){ /* column may not exist yet */ }
 }
+let _presenceTimer = null;
 function startPresence(){
   beatPresence();
-  if(window._presenceTimer) clearInterval(window._presenceTimer);
-  window._presenceTimer = setInterval(beatPresence, 45000);
+  if(_presenceTimer) clearInterval(_presenceTimer);
+  _presenceTimer = setInterval(beatPresence, 45000);
   document.addEventListener('visibilitychange', ()=>{
     if(document.visibilityState === 'visible') beatPresence();
   });
@@ -19631,15 +19026,18 @@ function startPresence(){
     document.querySelectorAll('.ux-menu-panel, .ux-row-panel').forEach(p=>{
       if(except && p === except) return;
       p.hidden = true;
-      p.setAttribute('hidden', '');
       p.classList.remove('is-open');
       if(p.classList.contains('ux-row-panel')){
-        p.style.cssText = 'display:none !important';
+        p.style.position = '';
+        p.style.left = '';
+        p.style.top = '';
+        p.style.right = '';
+        p.style.visibility = '';
+        p.style.display = '';
       }
     });
     document.querySelectorAll('.ux-menu-toggle').forEach(t => t.setAttribute('aria-expanded', 'false'));
   }
-  window.__drcareCloseRowMenus = closeAllUxMenus;
   function openUxMenu(menuRoot){
     if(!menuRoot) return;
     const panel = menuRoot.querySelector('.ux-menu-panel');
@@ -19687,14 +19085,16 @@ function startPresence(){
   }catch(_e){}
   function positionRowPanel(toggle, panel){
     if(!toggle || !panel) return;
-    // Reparent to body so table overflow / stacking never clips or blocks the menu
-    if(panel.parentElement !== document.body){
-      document.body.appendChild(panel);
-    }
     panel.hidden = false;
-    panel.removeAttribute('hidden');
     panel.classList.add('is-open');
-    panel.style.cssText = 'position:fixed;z-index:5000;min-width:180px;right:auto;left:0;top:0;visibility:hidden;display:block;pointer-events:auto;';
+    // Escape table overflow: fixed to viewport
+    panel.style.position = 'fixed';
+    panel.style.zIndex = '400';
+    panel.style.right = 'auto';
+    panel.style.left = '0';
+    panel.style.top = '0';
+    panel.style.visibility = 'hidden';
+    panel.style.display = 'block';
     const rect = toggle.getBoundingClientRect();
     const pw = panel.offsetWidth || 180;
     const ph = panel.offsetHeight || 120;
@@ -19704,111 +19104,31 @@ function startPresence(){
     if(left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
-    let top = (spaceBelow < ph + gap && spaceAbove > spaceBelow)
-      ? (rect.top - ph - gap)
-      : (rect.bottom + gap);
+    let top;
+    if(spaceBelow < ph + gap && spaceAbove > spaceBelow){
+      top = rect.top - ph - gap; // open upward
+    } else {
+      top = rect.bottom + gap;
+    }
     if(top < 8) top = 8;
     if(top + ph > window.innerHeight - 8) top = Math.max(8, window.innerHeight - ph - 8);
     panel.style.left = left + 'px';
     panel.style.top = top + 'px';
     panel.style.visibility = 'visible';
-    panel.style.display = 'block';
   }
-  window.__drcareOpenRowMenu = function(toggleEl){
-    try{
-      document.getElementById('drcare-floating-row-menu')?.remove();
-      if(!toggleEl) return;
-      const el = (toggleEl.getAttribute && toggleEl.getAttribute('data-row-menu'))
-        ? toggleEl
-        : (toggleEl.closest && toggleEl.closest('[data-row-menu]'));
-      if(!el) return;
-      const id = el.getAttribute('data-row-menu');
-      if(!id) return;
-      const p = (window.state && state.patients) ? state.patients.find(x => x.id === id) : null;
-      const can = (typeof canEdit === 'function') ? canEdit() : true;
-      const archived = !!(p && p.deleted);
-      const menu = document.createElement('div');
-      menu.id = 'drcare-floating-row-menu';
-      menu.setAttribute('role', 'menu');
-      menu.style.cssText = 'position:fixed;z-index:10000;min-width:200px;background:var(--card,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-radius:12px;box-shadow:0 16px 40px rgba(15,23,42,0.2);padding:6px;display:block;';
-      const btn = (label, action, danger) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = label;
-        b.style.cssText = 'display:block;width:100%;text-align:left;padding:10px 12px;border:none;background:transparent;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:'+(danger?'#dc2626':'inherit')+';';
-        b.onmouseenter = ()=>{ b.style.background = 'rgba(15,118,110,0.08)'; };
-        b.onmouseleave = ()=>{ b.style.background = 'transparent'; };
-        b.onclick = (ev)=>{
-          ev.preventDefault(); ev.stopPropagation();
-          menu.remove();
-          try{ action(); }catch(err){ console.error(err); }
-        };
-        return b;
-      };
-      menu.appendChild(btn('Open details', ()=>{ if(typeof openDrawer==='function') openDrawer(id); }));
-      menu.appendChild(btn(can ? 'Edit full form' : 'View form', ()=>{ if(typeof openModal==='function') openModal(id); }));
-      if(can){
-        if(archived){
-          menu.appendChild(btn('Restore', ()=>{
-            const row = state.patients.find(x=>x.id===id);
-            if(row){ row.deleted = false; if(typeof persistChange==='function') persistChange(row); else if(typeof renderAll==='function') renderAll(); }
-          }));
-          menu.appendChild(btn('Delete permanently', ()=>{
-            const t = document.querySelector('[data-purge="'+id+'"]');
-            if(t) t.click();
-            else if(typeof purgePatient==='function') purgePatient(id);
-          }, true));
-        } else {
-          menu.appendChild(btn('Archive', ()=>{
-            const row = state.patients.find(x=>x.id===id);
-            if(row){
-              row.deleted = true;
-              if(typeof persistChange==='function') persistChange(row);
-              else if(typeof renderAll==='function') renderAll();
-            }
-          }, true));
-        }
-      }
-      document.body.appendChild(menu);
-      const rect = el.getBoundingClientRect();
-      const pw = menu.offsetWidth || 200;
-      const ph = menu.offsetHeight || 120;
-      let left = rect.right - pw;
-      if(left < 8) left = 8;
-      if(left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
-      let top = rect.bottom + 6;
-      if(top + ph > window.innerHeight - 8) top = Math.max(8, rect.top - ph - 6);
-      menu.style.left = left + 'px';
-      menu.style.top = top + 'px';
-      const closer = (ev)=>{
-        if(ev.target.closest && ev.target.closest('#drcare-floating-row-menu')) return;
-        if(ev.target.closest && ev.target.closest('[data-row-menu]')) return;
-        menu.remove();
-        document.removeEventListener('click', closer, true);
-      };
-      setTimeout(()=> document.addEventListener('click', closer, true), 0);
-    }catch(err){ console.error('row menu', err); }
-  };
   document.addEventListener('click', e=>{
-    const toggle = e.target.closest('[data-row-menu], .ux-row-toggle');
-    if(toggle && (toggle.hasAttribute('data-row-menu') || toggle.closest('[data-row-menu]'))){
+    const toggle = e.target.closest('[data-row-menu]');
+    if(toggle){
       e.preventDefault(); e.stopPropagation();
-      const el = toggle.hasAttribute('data-row-menu') ? toggle : toggle.closest('[data-row-menu]');
-      const id = el.getAttribute('data-row-menu');
-      let panel = document.querySelector('[data-row-panel="'+id+'"]');
-      if(!panel){
-        // fallback: panel may still be next to the button
-        const wrap = el.closest('.ux-row-menu');
-        panel = wrap && wrap.querySelector('.ux-row-panel');
-      }
+      const id = toggle.getAttribute('data-row-menu');
+      const panel = document.querySelector('[data-row-panel="'+id+'"]');
       const was = panel && !panel.hidden && panel.classList.contains('is-open');
       closeAllUxMenus();
       if(panel && was){
         panel.hidden = true;
         panel.classList.remove('is-open');
-        panel.style.display = 'none';
       } else if(panel){
-        positionRowPanel(el, panel);
+        positionRowPanel(toggle, panel);
       }
       return;
     }
@@ -19818,17 +19138,7 @@ function startPresence(){
       if(typeof openDrawer === 'function') openDrawer(id);
       return;
     }
-    // also handle edit/remove from reparented panels on body
-    // When panel is reparented to body, existing groupsContainer handlers may miss it —
-    // route common row actions here.
-    const editBtn = e.target.closest('[data-edit]');
-    if(editBtn){
-      const id = editBtn.getAttribute('data-edit');
-      closeAllUxMenus();
-      if(typeof openModal === 'function') openModal(id);
-      return;
-    }
-    if(!e.target.closest('.ux-menu') && !e.target.closest('.ux-row-menu') && !e.target.closest('.ux-row-panel')) closeAllUxMenus();
+    if(!e.target.closest('.ux-menu') && !e.target.closest('.ux-row-menu')) closeAllUxMenus();
   });
   // Single-click patient name cell opens drawer (scan → details)
   document.getElementById('groupsContainer')?.addEventListener('click', e=>{
@@ -19921,544 +19231,6 @@ function showSwUpdateToast(reg){
   document.body.appendChild(toast);
 }
 
-
-/* ===== BULLETPROOF row Action (⋯) menu — capture phase, always on ===== */
-(function(){
-  function closeFloat(){
-    var m = document.getElementById('drcare-floating-row-menu');
-    if(m) m.remove();
-  }
-  function openFloatMenu(btn){
-    try{
-      closeFloat();
-      var id = btn && btn.getAttribute('data-row-menu');
-      if(!id) return;
-      var p = (window.state && state.patients) ? state.patients.find(function(x){ return x.id === id; }) : null;
-      var can = (typeof canEdit === 'function') ? canEdit() : true;
-      var archived = !!(p && p.deleted);
-      var menu = document.createElement('div');
-      menu.id = 'drcare-floating-row-menu';
-      menu.setAttribute('role','menu');
-      menu.style.cssText = 'position:fixed;z-index:2147483647;min-width:210px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:6px;display:block;font-family:system-ui,sans-serif;';
-      function addItem(label, fn, danger){
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = label;
-        b.style.cssText = 'display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:'+(danger?'#f87171':'#e2e8f0')+';font-size:13px;font-weight:600;cursor:pointer;';
-        b.onmouseenter = function(){ b.style.background = 'rgba(45,212,191,.12)'; };
-        b.onmouseleave = function(){ b.style.background = 'transparent'; };
-        b.addEventListener('click', function(ev){
-          ev.preventDefault(); ev.stopPropagation();
-          closeFloat();
-          try{ fn(); }catch(err){ console.error(err); alert(label+': '+(err && err.message ? err.message : err)); }
-        });
-        menu.appendChild(b);
-      }
-      addItem('Open details', function(){
-        if(typeof openDrawer === 'function') openDrawer(id);
-        else if(typeof openModal === 'function') openModal(id);
-        else alert('Patient id: '+id);
-      });
-      addItem(can ? 'Edit full form' : 'View form', function(){
-        if(typeof openModal === 'function') openModal(id);
-        else if(typeof openDrawer === 'function') openDrawer(id);
-      });
-      if(can){
-        if(archived){
-          addItem('Restore', function(){
-            var row = state.patients.find(function(x){ return x.id === id; });
-            if(!row) return;
-            row.deleted = false;
-            if(typeof savePatient === 'function') savePatient(row);
-            else if(typeof upsertPatient === 'function') upsertPatient(row);
-            else if(typeof renderAll === 'function'){ renderAll(); }
-            if(typeof softToast === 'function') softToast('Restored');
-          });
-        } else {
-          addItem('Archive', function(){
-            var row = state.patients.find(function(x){ return x.id === id; });
-            if(!row) return;
-            row.deleted = true;
-            if(typeof savePatient === 'function') savePatient(row);
-            else if(typeof upsertPatient === 'function') upsertPatient(row);
-            else if(typeof renderAll === 'function'){ renderAll(); }
-            if(typeof softToast === 'function') softToast('Archived');
-          }, true);
-        }
-      }
-      document.body.appendChild(menu);
-      var rect = btn.getBoundingClientRect();
-      var pw = menu.offsetWidth || 210;
-      var ph = menu.offsetHeight || 130;
-      var left = rect.right - pw;
-      if(left < 8) left = 8;
-      if(left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
-      var top = rect.bottom + 6;
-      if(top + ph > window.innerHeight - 8) top = Math.max(8, rect.top - ph - 6);
-      menu.style.left = left + 'px';
-      menu.style.top = top + 'px';
-    }catch(err){
-      console.error('action menu', err);
-      alert('Action menu error: '+(err && err.message ? err.message : err));
-    }
-  }
-  document.addEventListener('click', function(e){
-    var btn = e.target && e.target.closest && e.target.closest('[data-row-menu]');
-    if(!btn){
-      if(!e.target.closest || !e.target.closest('#drcare-floating-row-menu')) closeFloat();
-      return;
-    }
-    e.preventDefault();
-    e.stopPropagation();
-    openFloatMenu(btn);
-  }, true);
-  // Also support touch devices
-  document.addEventListener('touchend', function(e){
-    var btn = e.target && e.target.closest && e.target.closest('[data-row-menu]');
-    if(!btn) return;
-    e.preventDefault();
-    openFloatMenu(btn);
-  }, true);
-  console.log('[drcare] action menu wired');
-})();
-
-
-
-
-/* ===== DR CARE System Assistant (local, system-scoped) ===== */
-(function(){
-  const memory = {
-    lastTopic: null,
-    lastList: [],
-    lastTeams: [],
-    lastAnswer: '',
-    history: []
-  };
-
-  /* ---------- Full system help knowledge ---------- */
-  const HELP = [
-    { keys: ['sync now','sync','syncing','unsynced','offline'], title: 'Sync',
-      body: 'Sync keeps this device and Supabase in step.\n• Click Sync now to upload local edits and download others’ changes.\n• Rows marked unsynced are waiting to upload.\n• Works offline: you can encode, then sync when online.\n• Realtime (if enabled) can apply other users’ patient changes live without waiting for Sync.' },
-    { keys: ['add patient','new patient','encode','+ add'], title: 'Add a patient',
-      body: '1) Open a site / walk-in day (or create one).\n2) Click + Add Patient.\n3) Enter name, PhilHealth ID, status, facility, encoded by, benefits.\n4) Save.\nThe patient appears under that site. Use month filter so the right month is in view.' },
-    { keys: ['add site','walk-in','mobile','add site / walk-in','+ add site'], title: 'Sites & walk-in days',
-      body: 'Sites are mobiles or walk-in days that group patients.\n• + Add site / walk-in day creates a new group.\n• Edit / archive / merge sites from the site ⋯ More menu.\n• Handoff note is for the next shift.\n• Site checklist (opened / staff on site / closed) is for field status.' },
-    { keys: ['month','month filter','all months'], title: 'Month filter',
-      body: 'The month control limits which patients you see and report on.\n• Pick a month for normal encoding (recommended).\n• All months shows everything (heavier with large rosters).\n• Always prefer a single month in the field for speed.' },
-    { keys: ['search','filter','status filter'], title: 'Search & filters',
-      body: 'Toolbar search matches name, PhilHealth ID, notes, team.\nEach site also has its own search box.\nStatus / claim / other filters narrow the roster.\nClear filters if the list looks empty but you know data exists.' },
-    { keys: ['action','three dots','⋯','row menu','open details','archive'], title: 'Action (⋯) menu',
-      body: 'The ⋯ button on each row opens:\n• Open details — side drawer summary\n• Edit full form — full patient form\n• Archive — soft-remove from active roster\nUse checkboxes + bulk bar for many rows at once.' },
-    { keys: ['bulk','selected','rice ✓','lab ✓','meds ✓','set claim','set status','clear'], title: 'Bulk actions',
-      body: 'Select rows with checkboxes. The bulk bar appears:\n• Rice / Lab / Meds — mark benefits for all selected\n• Set claim / Set status — apply the same value\n• Clear — unselect all\nSelect carefully before applying bulk changes.' },
-    { keys: ['claim','pending','t1','t2','status of claim'], title: 'Claims',
-      body: 'Claim status tracks submission progress (e.g. pending, T1, T2, missed 24h).\nSome claim date fields may be hidden in the form and filled automatically.\nUse bulk Set claim or the assistant (“pending claims”) to review work queues.' },
-    { keys: ['rice','lab','meds','medicine','benefits','yakap'], title: 'Benefits',
-      body: 'Rice, Lab, and Medicines are benefit checkboxes on the patient.\nSet them in the form, the table, or bulk actions.\nLab may open YAKAP lab test selection when enabled.' },
-    { keys: ['philhealth','phid','duplicate'], title: 'PhilHealth ID & duplicates',
-      body: 'Prefer a full 12-digit PhilHealth ID.\nIncomplete IDs can be saved but are flagged.\nSame ID on more than one active patient = duplicate.\nUse the Duplicates tool or ask the assistant which sites have duplicates.' },
-    { keys: ['dashboard','reports','kpi'], title: 'Dashboard & reports',
-      body: 'Dashboard shows totals and benefit stats for the current filter.\nReports / Data menus export or summarize activity.\nUse month filter first so numbers match the period you care about.' },
-    { keys: ['admin','users','approve','role','encoder','viewer'], title: 'Admin & users',
-      body: 'Admins manage users: approve login, set role (admin / encoder / viewer), reset password.\n• Approve login — user may sign in\n• Encoder — can add/edit patients\n• Viewer — read-only\n• Admin — full access including user management' },
-    { keys: ['reset password','password','forgot'], title: 'Password reset',
-      body: 'Admin opens the user → Reset password.\nSupabase emails a secure link. User opens the email → Set new password on this site.\nSupabase URL Configuration must list this site under Site URL and Redirect URLs.' },
-    { keys: ['field mode'], title: 'Field mode',
-      body: 'Field mode hides admin/dashboard clutter for faster encoding on site.\nToggle Field mode on the toolbar. Preference is stored on this device. Encoders may get it on by default.' },
-    { keys: ['today','mission','today\'s mission'], title: 'Today\'s mission',
-      body: 'Today\'s mission focuses the roster on today\'s sites and activity so the team sees what matters for the day.' },
-    { keys: ['account','sign out','logout','login','sign in'], title: 'Account',
-      body: 'Sign in with the email used at registration (must be approved by admin).\nAccount opens profile settings.\nSign out ends the session on this device.\nUse Sync before signing out if you have unsynced edits.' },
-    { keys: ['theme','dark','light mode'], title: 'Theme',
-      body: 'Light mode / dark mode toggles the color theme. Choice is kept on this device.' },
-    { keys: ['print','mca packet','export'], title: 'Print & export',
-      body: 'Site ⋯ More menu includes Print and Export for that site.\nBulk selection may offer print-related actions when available.\nMCA file attachments are managed on the patient (photos/files) when used by your workflow.' },
-    { keys: ['realtime','live','multi-user','other user'], title: 'Multi-user & realtime',
-      body: 'Multiple staff can use DR CARE at once.\nSync shares data through Supabase.\nIf realtime is on, patient inserts/updates from others can appear live.\nIf something looks stale, click Sync now.' },
-    { keys: ['assistant','chatbot','what can you','who are you'], title: 'This assistant',
-      body: 'I am the built-in DR CARE Assistant.\nI answer using this system’s features and the roster currently loaded (month filter).\nI can explain buttons, workflows, and counts/duplicates.\nI do not browse the internet or see data outside this app session.' },
-    { keys: ['facility','abucay','branch'], title: 'Facility',
-      body: 'Facility is the DR branch the patient is registered to (e.g. Abucay).\nPick the correct facility on the patient form. Admins can manage the facility list.' },
-    { keys: ['encoded by','encoder name'], title: 'Encoded by',
-      body: 'Encoded by records who entered the patient.\nManage extra names under Users (admin). Always set the correct encoder for accountability.' },
-    { keys: ['handoff'], title: 'Handoff note',
-      body: 'Each site has a handoff note for the next shift — short reminder of unfinished work or instructions.' },
-    { keys: ['archive','restore','recycle','deleted'], title: 'Archive & restore',
-      body: 'Archive removes a patient from the active roster without destroying history.\nArchived view / restore brings records back.\nPermanent delete is restricted and should be used carefully.' },
-    { keys: ['pwa','install','app','offline'], title: 'Install & offline',
-      body: 'DR CARE can work as a PWA: install to the home screen when the browser offers it.\nOffline encoding is supported; sync when the network returns.\nClear site data only if you need a forced refresh of the app shell.' }
-  ];
-
-  function activePatients(){
-    const all = (window.state && Array.isArray(state.patients)) ? state.patients : [];
-    let list = all.filter(p => p && !p.deleted);
-    try{
-      if(typeof filteredPatients === 'function'){
-        const f = filteredPatients();
-        if(Array.isArray(f)) list = f.filter(p => p && !p.deleted);
-      }
-    }catch(e){}
-    return list;
-  }
-  function monthLabel(){
-    const el = document.getElementById('monthFilter');
-    return (el && el.value) ? el.value : 'all months';
-  }
-  function byTeam(list){
-    const m = {};
-    list.forEach(p=>{
-      const t = (p.team || 'Unassigned').trim() || 'Unassigned';
-      if(!m[t]) m[t] = [];
-      m[t].push(p);
-    });
-    return m;
-  }
-  function selectedCount(){
-    if(typeof selectedIds !== 'undefined' && selectedIds && selectedIds.size) return selectedIds.size;
-    return document.querySelectorAll('#groupsContainer input.row-select:checked').length;
-  }
-  function selectedTeams(){
-    const set = new Set();
-    const ids = (typeof selectedIds !== 'undefined' && selectedIds) ? selectedIds : null;
-    if(ids && ids.size){
-      (state.patients||[]).forEach(p=>{ if(ids.has(p.id) && p.team) set.add(p.team); });
-    } else {
-      document.querySelectorAll('#groupsContainer input.row-select:checked').forEach(cb=>{
-        const tr = cb.closest('tr[data-id]');
-        if(!tr) return;
-        const p = (state.patients||[]).find(x=>x.id===tr.dataset.id);
-        if(p && p.team) set.add(p.team);
-      });
-    }
-    return [...set];
-  }
-  function findDuplicates(list){
-    const map = new Map();
-    list.forEach(p=>{
-      const ph = String(p.phid||'').replace(/\D/g,'');
-      if(ph.length < 8) return;
-      if(!map.has(ph)) map.set(ph, []);
-      map.get(ph).push(p);
-    });
-    const dups = [];
-    map.forEach((arr, ph)=>{ if(arr.length > 1) dups.push({ phid: ph, patients: arr }); });
-    return dups;
-  }
-  function norm(s){ return String(s||'').toLowerCase().replace(/\s+/g,' ').trim(); }
-
-  function summarizeBySite(list, limit){
-    const teams = byTeam(list);
-    const names = Object.keys(teams).sort((a,b)=> teams[b].length - teams[a].length);
-    const lines = names.map(t => '• ' + t + ': ' + teams[t].length);
-    const body = lines.slice(0, limit || 30).join('\n');
-    const more = names.length > (limit||30) ? '\n… +' + (names.length-(limit||30)) + ' more sites' : '';
-    return { text: body + more, teams: names, byTeam: teams };
-  }
-  function nameSamples(list, n){
-    return list.slice(0, n||8).map(p => '• ' + (p.name||'—') + (p.team?(' ('+p.team+')'):'')).join('\n');
-  }
-  function setMemory(topic, list, extra){
-    memory.lastTopic = topic;
-    memory.lastList = Array.isArray(list) ? list.slice() : [];
-    memory.lastTeams = extra && extra.teams ? extra.teams.slice() : Object.keys(byTeam(memory.lastList));
-  }
-
-  function matchHelp(q){
-    let best = null, bestScore = 0;
-    HELP.forEach(h=>{
-      let score = 0;
-      h.keys.forEach(k=>{
-        if(q.indexOf(k) >= 0) score += k.length;
-      });
-      // "what does X do" / "how to use X"
-      if(/what (does|is)|how (do i|to)|explain|meaning of|for what/.test(q)){
-        h.keys.forEach(k=>{
-          if(q.indexOf(k) >= 0) score += 8;
-        });
-      }
-      if(score > bestScore){ bestScore = score; best = h; }
-    });
-    if(best && bestScore >= 3) return best.title + '\n\n' + best.body;
-    return null;
-  }
-
-  function howToUseSystem(){
-    return 'DR CARE is the Divine Rays patient care tracker for field encoding, benefits, and claims.\n\n'+
-      'How the system works\n'+
-      '1. Sign in — admin must Approve login for new users.\n'+
-      '2. Month filter — pick the mission month (keeps the roster fast).\n'+
-      '3. Sites / mobiles — each mobile or walk-in day is a group of patients.\n'+
-      '4. Encode — + Add Patient (name, PhilHealth ID, facility, benefits).\n'+
-      '5. Row ⋯ — open details, edit form, or archive.\n'+
-      '6. Bulk bar — select many rows to mark Rice/Lab/Meds or status at once.\n'+
-      '7. Sync now — uploads your changes and pulls the team’s updates (works offline until you sync).\n'+
-      '8. Admin — approve users, set roles, reset passwords.\n\n'+
-      'Main buttons\n'+
-      '• Sync now — share data with the team\n'+
-      '• + Add site / walk-in day — new mobile group\n'+
-      '• Field mode — simpler layout for encoding\n'+
-      '• Doc Pom (me) — ask about features or roster counts\n\n'+
-      'Ask a follow-up like "What does Sync now do?" or "How many pending claims?"';
-  }
-
-  function isFollowUp(q){
-    return /^(which|who|where|what about|and |those|these|they|them|list (them|those)|show (them|those|me)|by site|per site|names?)/.test(q)
-      || /\b(they|them|those|these|same)\b/.test(q);
-  }
-  function answerFollowUp(q){
-    const list = memory.lastList || [];
-    const topic = memory.lastTopic;
-    if(/site|mobile|team|where|which (site|mobile)|by site|per site|which sites? are they/.test(q) || (/which/.test(q) && /they|them|those/.test(q))){
-      if(!list.length) return 'No previous group to break down. Ask a count first (e.g. pending claims).';
-      return 'From the last answer (' + (topic||'patients') + '), by site:\n' + summarizeBySite(list).text + '\n\nTotal: ' + list.length;
-    }
-    if(/name|who are|list them|show them|patients? list/.test(q)){
-      if(!list.length) return 'No previous list.';
-      const max = 15;
-      return 'Names (' + list.length + ' total):\n' + nameSamples(list, max) + (list.length>max?'\n…': '');
-    }
-    if(/how many|count|total/.test(q) && list.length){
-      return 'Last group still has ' + list.length + ' patient(s) (' + (topic||'previous') + ').';
-    }
-    return null;
-  }
-
-  function answerQuestion(raw){
-    const q = norm(raw);
-    if(!q) return 'Ask anything about DR CARE: buttons, how to encode, sync, users, or roster numbers.';
-
-    if(isFollowUp(q) || (memory.lastTopic && /^(which|who|where|list|show|and|by site)/.test(q))){
-      const fu = answerFollowUp(q);
-      if(fu) return fu;
-    }
-
-    // Broad how-to / explain system
-    if(/how (do i |to )?use (this |the )?system|getting started|user guide|manual|tutorial|how does (this |the )?system work|how (this |the )?system works|explain (the |this )?(entire )?system|explain (everything|dr care|the app|this app)|what is (this |the )?system|overview of (the )?system|tell me about (the |this )?system/.test(q)){
-      return howToUseSystem();
-    }
-    if(/what can you|help$|help me|commands|what do you know/.test(q)){
-      return 'I can explain any major DR CARE feature and answer roster questions from current data.\n\n'+
-        'System help examples:\n• What does Sync now do?\n• How do I add a patient?\n• What is Field mode?\n• How does password reset work?\n• What does the ⋯ button do?\n\n'+
-        'Data examples:\n• How many patients total?\n• Pending claims — then "which site are they?"\n• Which sites have duplicates?\n\n'+
-        howToUseSystem();
-    }
-
-    // Help topic match (buttons / features)
-    const help = matchHelp(q);
-    if(help) return help;
-
-    // Data queries
-    const list = activePatients();
-    const teams = byTeam(list);
-    const teamNames = Object.keys(teams).sort((a,b)=>a.localeCompare(b));
-    const month = monthLabel();
-    const selN = selectedCount();
-    const selTeams = selectedTeams();
-
-    if(/pending claim|claim.*pending|pending.*claim/.test(q)){
-      const pending = list.filter(p => !p.claim || p.claim === 'pending');
-      setMemory('pending', pending);
-      return pending.length + ' patient(s) with pending (or empty) claim status (month ' + month + ').\n\nBy site:\n' + summarizeBySite(pending, 15).text + '\n\nFollow up: "Which site are they?" or "List them".';
-    }
-    if(/(how many|count|total).*(patient|record)/.test(q) || /total patients|patients total/.test(q)){
-      setMemory('all', list);
-      return list.length + ' active patient(s) (month ' + month + ').\n\nBy site:\n' + summarizeBySite(list, 20).text;
-    }
-    if(/list (all )?sites|site list|list mobiles/.test(q) && !/duplicate|pending|they/.test(q)){
-      return teamNames.length ? ('Sites (' + teamNames.length + '):\n' + teamNames.map(t=>'• '+t+' ('+teams[t].length+')').join('\n')) : 'No sites in view.';
-    }
-    if(/duplicate|dup/.test(q)){
-      const dups = findDuplicates(list);
-      const flat = [];
-      dups.forEach(d => d.patients.forEach(p => flat.push(p)));
-      setMemory('duplicates', flat);
-      if(!dups.length) return 'No duplicate PhilHealth IDs in the current view.';
-      return dups.length + ' duplicate ID group(s).\n' + summarizeBySite(flat, 15).text + '\n\nAsk "list them" for names.';
-    }
-    if(/rice|lab|meds|medicine/.test(q) && /how many|count|availed/.test(q)){
-      const rice = list.filter(p=>p.rice), lab = list.filter(p=>p.lab), med = list.filter(p=>p.medicine);
-      if(/rice/.test(q)){ setMemory('rice', rice); return 'Rice: ' + rice.length + '\n' + summarizeBySite(rice,10).text; }
-      if(/lab/.test(q)){ setMemory('lab', lab); return 'Lab: ' + lab.length + '\n' + summarizeBySite(lab,10).text; }
-      if(/med/.test(q)){ setMemory('meds', med); return 'Meds: ' + med.length + '\n' + summarizeBySite(med,10).text; }
-      return 'Rice ' + rice.length + ' · Lab ' + lab.length + ' · Meds ' + med.length;
-    }
-    if(/select/.test(q) && /how many|count/.test(q)){
-      return selN ? (selN + ' selected' + (selTeams.length?(' on '+selTeams.join(', ')):'')) : 'Nothing selected.';
-    }
-    for(const t of teamNames){
-      const tn = norm(t);
-      if(tn.length >= 3 && q.includes(tn) && /how many|count|patient|on |in /.test(q)){
-        setMemory('site:'+t, teams[t]);
-        return t + ': ' + teams[t].length + ' patient(s). Ask "list them" for names.';
-      }
-    }
-    if(/who are you|what are you/.test(q)){
-      return 'I am the DR CARE Assistant — built into this system to explain features and answer roster questions from your current data.';
-    }
-
-    // Last-chance: partial help keyword
-    const soft = matchHelp(q.replace(/what does|how do i|how to|explain|the|button|do\?/g,' ').replace(/\s+/g,' ').trim());
-    if(soft) return soft;
-
-    if(memory.lastList && memory.lastList.length && /site/.test(q)){
-      return 'From the last group (' + memory.lastTopic + '):\n' + summarizeBySite(memory.lastList).text;
-    }
-
-    return 'I am not sure about that exact phrasing.\n\n'+
-      'You can ask:\n• What does [Sync now / Field mode / ⋯ / bulk bar] do?\n• How do I add a patient / site / reset password?\n• How to use this system?\n• How many patients / pending claims / duplicates?\n\n'+
-      'Current data scope: ' + list.length + ' patients · month ' + month + ' · ' + teamNames.length + ' sites.';
-  }
-
-  function addSuggestions(items){
-    const box = document.getElementById('drcareAssistMsgs');
-    if(!box || !items || !items.length) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'docpom-suggest';
-    items.forEach(function(label){
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = label;
-      b.addEventListener('click', function(){ ask(label); });
-      wrap.appendChild(b);
-    });
-    box.appendChild(wrap);
-    box.scrollTop = box.scrollHeight;
-  }
-  function addBubble(role, text){
-    const box = document.getElementById('drcareAssistMsgs');
-    if(!box) return;
-    const div = document.createElement('div');
-    div.className = 'drcare-assist-bubble ' + role;
-    div.textContent = text;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  }
-  function ask(q){
-    q = String(q||'').trim();
-    if(!q) return;
-    addBubble('user', q);
-    memory.history.push({ role:'user', text:q });
-    let a;
-    try{ a = answerQuestion(q); }
-    catch(e){ console.error(e); a = 'Error: ' + (e.message||e); }
-    memory.lastAnswer = a;
-    memory.history.push({ role:'bot', text:a });
-    addBubble('bot', a);
-  }
-  function wire(){
-    const fab = document.getElementById('drcareAssistFab');
-    const panel = document.getElementById('drcareAssistPanel');
-    const close = document.getElementById('drcareAssistClose');
-    const input = document.getElementById('drcareAssistInput');
-    const send = document.getElementById('drcareAssistSend');
-    if(!fab || !panel) return;
-    fab.addEventListener('click', ()=>{
-      panel.classList.toggle('open');
-      if(panel.classList.contains('open') && !panel.dataset.welcomed){
-        panel.dataset.welcomed = '1';
-        addBubble('bot', "Hi! I'm Doc Pom, your DR CARE assistant.\nI can help with encoding patients, sites/mobiles, sync, claims, benefits, users, and roster counts from the current filter.\nHow can I help you today?");
-        addSuggestions([
-          'How does this system work?',
-          'What does Sync now do?',
-          'How many pending claims?',
-          'Which sites have duplicates?'
-        ]);
-      }
-      if(panel.classList.contains('open')) setTimeout(()=>input&&input.focus(), 50);
-    });
-    close && close.addEventListener('click', ()=> panel.classList.remove('open'));
-    send && send.addEventListener('click', ()=>{ const v=input.value; input.value=''; ask(v); });
-    input && input.addEventListener('keydown', e=>{
-      if(e.key==='Enter'){ e.preventDefault(); const v=input.value; input.value=''; ask(v); }
-    });
-    document.getElementById('drcareAssistChips')?.addEventListener('click', e=>{
-      const b = e.target.closest('[data-q]');
-      if(b) ask(b.getAttribute('data-q'));
-    });
-    // richer chips if present
-    /* chips defined in HTML */
-    console.log('[drcare] system assistant ready (with memory)');
-  }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
-  else wire();
-})();
-
-
-
 </script>
-
-<div id="drcareAssistLauncher" title="Open Doc Pom">
-  <button type="button" id="drcareAssistFab" aria-label="Open Doc Pom assistant">
-    <svg class="docpom-full" viewBox="0 0 120 130" width="72" height="78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <!-- shadow -->
-      <ellipse cx="60" cy="122" rx="28" ry="6" fill="rgba(0,0,0,0.18)"/>
-      <!-- legs -->
-      <ellipse cx="42" cy="108" rx="12" ry="10" fill="#f0a86e"/>
-      <ellipse cx="78" cy="108" rx="12" ry="10" fill="#f0a86e"/>
-      <!-- body / lab coat -->
-      <path d="M32 70 Q30 100 42 112 L78 112 Q90 100 88 70 Q60 78 32 70Z" fill="#f8fafc"/>
-      <path d="M36 72 Q34 98 44 110 L76 110 Q86 98 84 72 Q60 80 36 72Z" fill="#ffffff"/>
-      <!-- coat panels -->
-      <path d="M60 78 L60 110" stroke="#e2e8f0" stroke-width="2"/>
-      <circle cx="52" cy="90" r="2.2" fill="#0f766e"/>
-      <circle cx="52" cy="100" r="2.2" fill="#0f766e"/>
-      <!-- arms -->
-      <ellipse cx="28" cy="88" rx="9" ry="12" fill="#f0a86e"/>
-      <ellipse cx="92" cy="88" rx="9" ry="12" fill="#f0a86e"/>
-      <!-- collar -->
-      <path d="M48 72 L60 82 L72 72" fill="#0f766e"/>
-      <!-- head fluff -->
-      <circle cx="60" cy="48" r="28" fill="#f0a86e"/>
-      <circle cx="38" cy="52" r="12" fill="#f7c49a"/>
-      <circle cx="82" cy="52" r="12" fill="#f7c49a"/>
-      <ellipse cx="60" cy="30" rx="14" ry="10" fill="#f7c49a"/>
-      <!-- pointy pom ears -->
-      <path d="M34 42 L22 14 L48 34Z" fill="#e89b5c"/>
-      <path d="M86 42 L98 14 L72 34Z" fill="#e89b5c"/>
-      <path d="M35 40 L26 20 L45 34Z" fill="#f7c49a"/>
-      <path d="M85 40 L94 20 L75 34Z" fill="#f7c49a"/>
-      <!-- face -->
-      <circle cx="50" cy="48" r="4" fill="#1e293b"/>
-      <circle cx="70" cy="48" r="4" fill="#1e293b"/>
-      <circle cx="51.5" cy="46.5" r="1.3" fill="#fff"/>
-      <circle cx="71.5" cy="46.5" r="1.3" fill="#fff"/>
-      <ellipse cx="60" cy="56" rx="4" ry="3" fill="#1e293b"/>
-      <path d="M52 62 Q60 68 68 62" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <!-- blush -->
-      <ellipse cx="42" cy="56" rx="5" ry="3" fill="#fb7185" opacity="0.35"/>
-      <ellipse cx="78" cy="56" rx="5" ry="3" fill="#fb7185" opacity="0.35"/>
-      <!-- doctor hat / cross badge -->
-      <circle cx="60" cy="22" r="8" fill="#0f766e"/>
-      <path d="M60 17 v10 M55 22 h10" stroke="#ecfdf5" stroke-width="2" stroke-linecap="round"/>
-      <!-- stethoscope -->
-      <path d="M40 78 Q28 95 40 102" stroke="#334155" stroke-width="2.5" fill="none"/>
-      <circle cx="40" cy="104" r="5" fill="#14b8a6" stroke="#334155" stroke-width="1.5"/>
-    </svg>
-    <span class="docpom-ask-pill">Ask Doc Pom</span>
-  </button>
-</div>
-<div id="drcareAssistPanel" aria-live="polite">
-  <div class="drcare-assist-head">
-    <div>
-      <h3><span class="drcare-mascot-inline" aria-hidden="true">🐶</span> Doc Pom</h3>
-      <div class="sub">DR CARE · encode, sync &amp; roster help</div>
-    </div>
-    <button type="button" id="drcareAssistClose" title="Close" aria-label="Close">✕</button>
-  </div>
-  <div class="drcare-assist-chips" id="drcareAssistChips">
-    <button type="button" data-q="How to use this system?">Guide</button>
-    <button type="button" data-q="How many patients total?">Totals</button>
-    <button type="button" data-q="How many pending claims?">Pending</button>
-    <button type="button" data-q="Which sites have duplicates?">Duplicates</button>
-    <button type="button" data-q="What does Sync now do?">Sync</button>
-  </div>
-  <div class="drcare-assist-msgs" id="drcareAssistMsgs"></div>
-  <div class="docpom-disclaimer">Doc Pom can make mistakes. Check important numbers in the roster.</div>
-  <div class="drcare-assist-foot">
-    <input type="text" id="drcareAssistInput" placeholder="Type your question…" autocomplete="off">
-    <button type="button" id="drcareAssistSend">Send</button>
-  </div>
-</div>
-
 </body>
 </html>
