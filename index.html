@@ -18574,6 +18574,88 @@ body.dark .executed-badge{
   background:rgba(255,255,255,0.06); color:#c7dcd5; border-color:var(--line);
 }
 .team-title-block .executed-badge{ margin-left:2px; }
+
+/* ---- DR POM assistant ---- */
+#drPomFab{
+  position:fixed; right:18px; bottom:18px; z-index:120;
+  width:56px; height:56px; border-radius:50%;
+  border:none; cursor:pointer;
+  background:linear-gradient(145deg, #1a6b5c, #0b3630);
+  color:#f2ede0; font-weight:800; font-size:13px; letter-spacing:.02em;
+  box-shadow:0 10px 28px rgba(11,54,48,.45), 0 0 0 3px rgba(20,82,74,.25);
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  line-height:1.05; transition:transform .15s ease, box-shadow .15s ease;
+}
+#drPomFab:hover{ transform:translateY(-2px); box-shadow:0 14px 32px rgba(11,54,48,.55); }
+#drPomFab span{ font-size:9px; font-weight:600; opacity:.85; letter-spacing:.06em; text-transform:uppercase; }
+#drPomPanel{
+  position:fixed; right:18px; bottom:84px; z-index:121;
+  width:min(380px, calc(100vw - 24px)); height:min(520px, calc(100vh - 120px));
+  background:var(--card, #12221f); color:var(--ink, #e8f0ed);
+  border:1px solid var(--line, #2a403b); border-radius:16px;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+  display:none; flex-direction:column; overflow:hidden;
+}
+#drPomPanel.open{ display:flex; }
+.drpom-head{
+  display:flex; align-items:center; gap:10px; padding:12px 14px;
+  background:linear-gradient(135deg, #0b3630, #14524a); color:#f2ede0;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.drpom-avatar{
+  width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,.12);
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px;
+}
+.drpom-head .titles{ flex:1; min-width:0; }
+.drpom-head .titles b{ display:block; font-size:14px; }
+.drpom-head .titles small{ display:block; font-size:11px; opacity:.8; }
+.drpom-head button{
+  background:transparent; border:none; color:#c7dcd5; font-size:20px; cursor:pointer; line-height:1; padding:4px 6px;
+}
+.drpom-msgs{
+  flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px;
+  background:var(--bg, #0d1816);
+}
+.drpom-bubble{
+  max-width:92%; padding:10px 12px; border-radius:12px; font-size:13px; line-height:1.45;
+  white-space:pre-wrap; word-break:break-word;
+}
+.drpom-bubble.bot{
+  align-self:flex-start; background:var(--table-head, #1a2e2a); border:1px solid var(--line, #2a403b);
+  color:var(--ink, #e8f0ed);
+}
+.drpom-bubble.user{
+  align-self:flex-end; background:#14524a; color:#f2ede0; border:1px solid #1a6b5c;
+}
+.drpom-bubble b{ color:inherit; }
+.drpom-quick{
+  display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; border-top:1px solid var(--line, #2a403b);
+  background:var(--card, #12221f);
+}
+.drpom-quick button{
+  font-size:11px; padding:5px 9px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--line, #2a403b); background:var(--table-head, #1a2e2a);
+  color:var(--ink, #e8f0ed); font-weight:600;
+}
+.drpom-quick button:hover{ border-color:var(--teal, #14524a); color:var(--teal, #2dd4bf); }
+.drpom-input-row{
+  display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--line, #2a403b);
+  background:var(--card, #12221f);
+}
+.drpom-input-row input{
+  flex:1; border-radius:10px; border:1px solid var(--line, #2a403b);
+  background:var(--bg, #0d1816); color:var(--ink, #e8f0ed);
+  padding:9px 11px; font-size:13px; font-family:inherit;
+}
+.drpom-input-row input:focus{ outline:none; border-color:var(--teal, #14524a); }
+.drpom-input-row button{
+  border:none; border-radius:10px; padding:0 14px; cursor:pointer; font-weight:700; font-size:13px;
+  background:var(--teal, #14524a); color:#fff;
+}
+@media (max-width:520px){
+  #drPomPanel{ right:8px; left:8px; width:auto; bottom:76px; }
+  #drPomFab{ right:12px; bottom:12px; }
+}
 </style>
 </head>
 <body>
@@ -19231,6 +19313,315 @@ function showSwUpdateToast(reg){
   document.body.appendChild(toast);
 }
 
+
+/* ===================== DR POM — system assistant ===================== */
+(function initDrPom(){
+  const fab = document.getElementById('drPomFab');
+  const panel = document.getElementById('drPomPanel');
+  const msgs = document.getElementById('drPomMsgs');
+  const input = document.getElementById('drPomInput');
+  const sendBtn = document.getElementById('drPomSend');
+  const closeBtn = document.getElementById('drPomClose');
+  const quick = document.getElementById('drPomQuick');
+  if(!fab || !panel || !msgs) return;
+
+  const QUICK = [
+    'Total patients',
+    'Duplicates',
+    'Sites with duplicates',
+    'How many sites',
+    'How to add a patient',
+    'How to search a site',
+    'How to focus one mobile',
+    'Reset password',
+    'Help'
+  ];
+
+  function esc(s){
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function activePatients(){
+    const list = (typeof state !== 'undefined' && state.patients) ? state.patients : [];
+    return list.filter(p => p && !p.deleted);
+  }
+  function monthList(){
+    try{
+      if(typeof monthPatients === 'function') return monthPatients().filter(p => p && !p.deleted);
+    }catch(e){}
+    return activePatients();
+  }
+  function currentMonthLabel(){
+    const mf = document.getElementById('monthFilter');
+    const v = mf && mf.value;
+    if(!v) return 'all months';
+    try{
+      if(typeof monthLabel === 'function') return monthLabel(v);
+    }catch(e){}
+    return v;
+  }
+  function teamsList(){
+    try{
+      if(typeof getTeams === 'function') return getTeams();
+    }catch(e){}
+    const set = new Set();
+    activePatients().forEach(p => { if(p.team) set.add(p.team); });
+    return [...set].sort();
+  }
+  function dupStats(list){
+    const byPhid = new Map();
+    list.forEach(p => {
+      const id = (p.phid || '').trim();
+      if(!id) return;
+      if(!byPhid.has(id)) byPhid.set(id, []);
+      byPhid.get(id).push(p);
+    });
+    let groups = 0, extraRecords = 0;
+    const sites = new Map(); // team -> set of phids that are dups
+    byPhid.forEach((arr, phid) => {
+      if(arr.length < 2) return;
+      groups++;
+      extraRecords += arr.length - 1;
+      arr.forEach(p => {
+        const t = p.team || '(no site)';
+        if(!sites.has(t)) sites.set(t, new Set());
+        sites.get(t).add(phid);
+      });
+    });
+    const siteRows = [...sites.entries()]
+      .map(([team, set]) => ({ team, dupIds: set.size, records: list.filter(p => p.team === team && set.has((p.phid||'').trim())).length }))
+      .sort((a,b) => b.dupIds - a.dupIds || a.team.localeCompare(b.team));
+    return { groups, extraRecords, siteRows, uniquePhidsWithDup: groups };
+  }
+  function siteCounts(list){
+    const m = new Map();
+    list.forEach(p => {
+      const t = p.team || '(no site)';
+      m.set(t, (m.get(t) || 0) + 1);
+    });
+    return [...m.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
+  }
+  function benefitCounts(list){
+    return {
+      rice: list.filter(p => p.rice).length,
+      lab: list.filter(p => p.lab).length,
+      med: list.filter(p => p.medicine).length,
+      vit: list.filter(p => p.vitamins).length,
+      ref: list.filter(p => p.referral).length
+    };
+  }
+  function claimCounts(list){
+    const c = { pending:0, t1:0, t2:0, missed24:0 };
+    list.forEach(p => { const k = p.claim || 'pending'; if(c[k] != null) c[k]++; else c.pending++; });
+    return c;
+  }
+
+  function answer(qRaw){
+    const q = String(qRaw || '').trim().toLowerCase();
+    if(!q) return 'Ask me anything about DR CARE — counts, duplicates, sites, or how to use a feature.';
+
+    const monthPts = monthList();
+    const allPts = activePatients();
+    const monthName = currentMonthLabel();
+    const teams = teamsList();
+    const dupsMonth = dupStats(monthPts);
+    const dupsAll = dupStats(allPts);
+
+    // Greetings
+    if(/^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(q)){
+      return 'Hello! I\'m **DR POM**, your DR CARE guide.\nI answer with **live data** from this device (patients, sites, duplicates) and how-to steps.\nTry: "total patients", "duplicates", or "how to add a patient".';
+    }
+    if(/^(help|what can you do|commands|menu)\b/.test(q) || q === '?'){
+      return 'I can help with:\n• **Counts** — total patients, this month, per site, benefits, claims\n• **Duplicates** — how many, which sites have them\n• **Sites / mobiles** — how many, list, executed dates\n• **How-to** — add patient, search, focus one site, filters, sync, export, reset password, admin approve\n\nExamples:\n"total patients this month"\n"sites with duplicates"\n"how to focus one mobile"';
+    }
+
+    // Total patients
+    if(/total patient|how many patient|patient count|count patient|number of patient/.test(q)){
+      const scopeAll = /all months|overall|entire|whole system|all time/.test(q);
+      if(scopeAll || monthName === 'all months'){
+        return '**Patients (not deleted):** '+allPts.length+'\n**Sites / groups:** '+teams.length+'\n\nTip: use the month picker at the top to narrow the roster.';
+      }
+      return '**Patients in '+monthName+':** '+monthPts.length+'\n**All months (active):** '+allPts.length+'\n**Sites shown in system:** '+teams.length;
+    }
+
+    // Sites count / list
+    if(/how many (site|mobile|group)|number of (site|mobile)|total (site|mobile|group)/.test(q)){
+      const lines = siteCounts(monthPts).slice(0, 15).map(([t,n]) => '• '+t+': '+n+' patient'+(n===1?'':'s'));
+      return '**Sites / mobiles in view ('+monthName+'):** '+ (siteCounts(monthPts).length) +'\n**Known teams overall:** '+teams.length+'\n\nTop sites this view:\n'+(lines.join('\n') || '• None yet');
+    }
+    if(/list (all )?(site|mobile|team|group)|what sites|which sites|show sites/.test(q)){
+      const rows = siteCounts(monthPts);
+      if(!rows.length) return 'No sites with patients in **'+monthName+'**. Try **All months** or add a site.';
+      return '**Sites in '+monthName+'** ('+rows.length+'):\n'+rows.map(([t,n]) => '• **'+t+'** — '+n).join('\n');
+    }
+
+    // Duplicates
+    if(/duplicate|dup\b|same philhealth|double record/.test(q)){
+      const wantSites = /site|mobile|where|which group/.test(q);
+      const scopeAll = /all months|overall|entire/.test(q);
+      const d = scopeAll ? dupsAll : dupsMonth;
+      const label = scopeAll ? 'all months' : monthName;
+      let out = '**Duplicates ('+label+'):**\n';
+      out += '• PhilHealth IDs that appear more than once: **'+d.groups+'**\n';
+      out += '• Extra records (copies beyond the first): **'+d.extraRecords+'**\n';
+      out += '• Sites that contain at least one duplicated ID: **'+d.siteRows.length+'**\n';
+      if(wantSites || d.siteRows.length){
+        out += '\n**Sites with duplicates:**\n';
+        if(!d.siteRows.length) out += '• None in this view.\n';
+        else out += d.siteRows.slice(0, 20).map(r => '• **'+r.team+'** — '+r.dupIds+' duplicated ID'+(r.dupIds===1?'':'s')+' ('+r.records+' related records)').join('\n');
+      }
+      out += '\n\nTip: filter **Duplicates only** in the toolbar, or use each site\'s search box.';
+      return out;
+    }
+
+    // Per-site patient count
+    const siteMatch = q.match(/(?:patients? (?:in|on|at)|how many (?:in|on|at)|count (?:for|in))\s+(.+)/);
+    if(siteMatch){
+      const nameQ = siteMatch[1].replace(/[?!.]/g,'').trim();
+      const found = teams.find(t => t.toLowerCase() === nameQ.toLowerCase())
+        || teams.find(t => t.toLowerCase().includes(nameQ.toLowerCase()));
+      if(found){
+        const nMonth = monthPts.filter(p => p.team === found).length;
+        const nAll = allPts.filter(p => p.team === found).length;
+        let ex = '';
+        try{ if(typeof formatTeamExecuted === 'function') ex = formatTeamExecuted(found); }catch(e){}
+        return '**'+found+'**\n• Patients in '+monthName+': **'+nMonth+'**\n• Patients all months: **'+nAll+'**'
+          +(ex ? '\n• Date executed: **'+ex+'**' : '');
+      }
+    }
+
+    // Benefits / claims
+    if(/rice|lab|medicine|vitamin|referral|benefit/.test(q) && /how many|count|total|availed/.test(q)){
+      const b = benefitCounts(monthPts);
+      return '**Benefits availed ('+monthName+'):**\n• Rice: '+b.rice+'\n• Lab: '+b.lab+'\n• Medicines: '+b.med+'\n• Vitamins: '+b.vit+'\n• Referral: '+b.ref+'\n\nOut of '+monthPts.length+' patients in this view.';
+    }
+    if(/pending|t1|t2|missed|claim/.test(q) && /how many|count|total|status/.test(q)){
+      const c = claimCounts(monthPts);
+      return '**Claim status ('+monthName+'):**\n• Pending: '+c.pending+'\n• T1 submitted: '+c.t1+'\n• T2 submitted: '+c.t2+'\n• Missed 24h: '+c.missed24;
+    }
+
+    // Unsynced
+    if(/unsync|not sync|pending sync|waiting to (upload|sync)/.test(q)){
+      let n = 0;
+      try{ n = [...(pendingIds || [])].length; }catch(e){}
+      return n ? ('There are **'+n+'** local change(s) waiting to sync. Click **Sync now** while online.') :
+        'No pending local changes — everything looks synced on this device.';
+    }
+
+    // How-tos
+    if(/how (do i |to )?(add|encode|create) (a )?patient/.test(q) || /add patient/.test(q) && /how|tutorial|guide/.test(q)){
+      return '**Add a patient**\n1. Optional: set **Focus site** to the correct mobile so you don\'t encode on the wrong group.\n2. Open that site → **+ Add Patient** (or press the shortcut if enabled).\n3. Fill name, PhilHealth ID, status, dates, benefits.\n4. Save — it syncs when online.\n\nUse the **site search** under the site header to find someone later without scrolling to the top.';
+    }
+    if(/how (do i |to )?search/.test(q) || /site search|search (a )?patient/.test(q)){
+      return '**Search**\n• **Top search** — filters the whole roster (name, PhilHealth ID, notes, team).\n• **Per-site search** — under each site header; filters only that mobile.\n• Clear the box (browser ×) to show all again.\n\nCombine with month filter and **Focus site** for a clean view.';
+    }
+    if(/focus (one )?(site|mobile)|only show one|filter site|choose (a )?site|all sites/.test(q)){
+      return '**Focus one site / mobile**\n1. In the filter row (near search), open **All sites**.\n2. Pick the mobile (e.g. BASPER).\n3. Only that site stays on screen; it expands automatically.\n4. **Add Patient** defaults to that site.\n5. Choose **All sites** again to see everything.';
+    }
+    if(/reset password|forgot password|password reset/.test(q)){
+      return '**Reset password (admin)**\n1. Open **Admin** (admin role only).\n2. Find the user → **Reset password**.\n3. Confirm — Supabase emails a reset link to their address.\n4. They open the email, set a new password, then sign in.\n\nMake sure the live app URL is listed under Supabase → Authentication → URL configuration.';
+    }
+    if(/approve|pending login|new (user|staff|encoder)/.test(q) && /how|approve|admin/.test(q)){
+      return '**Approve a new login**\n1. Staff signs up on the login screen.\n2. Admin opens **Admin**.\n3. Check **Approve login** and set role (encoder / viewer / admin).\nUntil approved, they cannot use the roster.';
+    }
+    if(/how (do i |to )?(add|create) (a )?(site|mobile|group|walk-?in)/.test(q)){
+      return '**Add a site / mobile / walk-in**\n1. Click **+ Add site / walk-in day**.\n2. Choose type: Mobile, Walk-in, or Profiling.\n3. Enter the name.\n4. Set **Date executed** (when the mission ran).\n5. Optional: staff list, GPS.\n6. Save — it binds to the current month filter.';
+    }
+    if(/date executed|executed date|when was .+ (executed|done)/.test(q)){
+      return '**Date executed**\nEach site can store the day the mobile/mission was run.\n• Set it under **⋯ More → Edit** on the site (field **Date executed**).\n• It shows as a badge on the site header (e.g. Dec 9, 2026).\n• Older sites may auto-fill from the earliest patient encode date.';
+    }
+    if(/sync|offline|export|import|csv/.test(q) && /how|what|tutorial|guide/.test(q)){
+      return '**Sync & backup**\n• **Sync now** — push/pull with Supabase when online.\n• Offline edits stay on this device until you sync.\n• **Export** (global or per-site) downloads CSV backup.\n• **Import** can load CSV into a site — use carefully to avoid duplicates.';
+    }
+    if(/filter|month filter|status filter|duplicate only/.test(q) && /how|what|use/.test(q)){
+      return '**Filters**\n• **Month** — roster for one calendar month (or All months).\n• **Status / benefits / type** — narrow rows.\n• **Duplicates only** — only PhilHealth IDs that appear more than once.\n• **Focus site** — one mobile at a time.\n• **Archive** — view archived patients (admin/encoder tools).';
+    }
+    if(/what is dr care|about (this )?app|what does this (app|system) do/.test(q)){
+      return '**DR CARE** is Divine Rays\' offline-first patient care tracker: mobile/walk-in sites, PhilHealth IDs, T1/T2 claims, benefits (rice, lab, meds), multi-user sync via Supabase, CSV export, and admin approval for staff accounts.\nI\'m **DR POM** — ask me for live counts or how-to steps anytime.';
+    }
+
+    // Fallback with live snapshot
+    return 'I\'m not sure I parsed that, but here\'s a **live snapshot**:\n'
+      + '• Patients ('+monthName+'): **'+monthPts.length+'**\n'
+      + '• Patients (all months): **'+allPts.length+'**\n'
+      + '• Sites: **'+teams.length+'**\n'
+      + '• Duplicate PhilHealth IDs ('+monthName+'): **'+dupsMonth.groups+'**\n'
+      + '• Sites with duplicates: **'+dupsMonth.siteRows.length+'**\n\n'
+      + 'Try asking: "total patients", "duplicates", "sites with duplicates", "how to add a patient", or "how to focus one mobile".';
+  }
+
+  function addBubble(text, who){
+    const div = document.createElement('div');
+    div.className = 'drpom-bubble ' + (who === 'user' ? 'user' : 'bot');
+    // light markdown: **bold**
+    div.innerHTML = esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function respond(q){
+    addBubble(q, 'user');
+    let a;
+    try{ a = answer(q); }catch(e){ console.error(e); a = 'Something went wrong reading live data. Try Sync now, then ask again.'; }
+    addBubble(a, 'bot');
+  }
+
+  function open(){
+    panel.classList.add('open');
+    if(!panel.dataset.welcomed){
+      panel.dataset.welcomed = '1';
+      addBubble('Hi, I\'m **DR POM**. Ask me about patient totals, duplicates, sites, or how to use DR CARE.\nData answers use what\'s loaded on this device right now.', 'bot');
+    }
+    input && input.focus();
+  }
+  function close(){ panel.classList.remove('open'); }
+
+  fab.addEventListener('click', () => {
+    if(panel.classList.contains('open')) close(); else open();
+  });
+  closeBtn && closeBtn.addEventListener('click', close);
+  sendBtn && sendBtn.addEventListener('click', () => {
+    const q = (input.value || '').trim();
+    if(!q) return;
+    input.value = '';
+    respond(q);
+  });
+  input && input.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); sendBtn.click(); }
+  });
+
+  if(quick){
+    QUICK.forEach(label => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', () => { open(); respond(label); });
+      quick.appendChild(b);
+    });
+  }
+})();
 </script>
+
+<!-- DR POM — system assistant -->
+<button type="button" id="drPomFab" title="DR POM — ask about DR CARE" aria-label="Open DR POM assistant">
+  POM
+  <span>Ask</span>
+</button>
+<div id="drPomPanel" role="dialog" aria-label="DR POM assistant">
+  <div class="drpom-head">
+    <div class="drpom-avatar">POM</div>
+    <div class="titles">
+      <b>DR POM</b>
+      <small>DR CARE guide · live counts & how-to</small>
+    </div>
+    <button type="button" id="drPomClose" aria-label="Close">×</button>
+  </div>
+  <div class="drpom-msgs" id="drPomMsgs"></div>
+  <div class="drpom-quick" id="drPomQuick"></div>
+  <div class="drpom-input-row">
+    <input type="text" id="drPomInput" placeholder="Ask about patients, sites, duplicates…" autocomplete="off">
+    <button type="button" id="drPomSend">Send</button>
+  </div>
+</div>
 </body>
 </html>
