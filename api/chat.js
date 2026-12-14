@@ -160,7 +160,7 @@ module.exports = async function handler(req, res) {
         Authorization: 'Bearer ' + apiKey,
       },
       body: JSON.stringify({
-        model: 'grok-4-1-fast-non-reasoning',
+        model: 'grok-4-fast',
         temperature: 0.3,
         max_tokens: 700,
         messages: [{ role: 'system', content: systemContent }, ...messages],
@@ -169,12 +169,15 @@ module.exports = async function handler(req, res) {
 
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
-      const msg =
-        (data && data.error && data.error.message) ||
-        data.message ||
-        r.statusText ||
-        'Upstream error';
-      return sendJson(res, 502, { error: 'xAI error: ' + msg });
+      let msg = r.statusText || 'Upstream error';
+      try {
+        if (data && data.error) {
+          if (typeof data.error === 'string') msg = data.error;
+          else if (data.error.message) msg = data.error.message;
+          else msg = JSON.stringify(data.error);
+        } else if (data && data.message) msg = data.message;
+      } catch (_) {}
+      return sendJson(res, 502, { error: 'xAI error: ' + msg, status: r.status });
     }
 
     const reply =
