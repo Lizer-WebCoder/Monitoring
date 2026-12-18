@@ -19363,7 +19363,7 @@ function showSwUpdateToast(reg){
   window.__teamChatBooted = true;
 
   // Free-tier guards: no background spam. Poll only while panel is open.
-  var POLL_MS = 30000;          // 30s when chat open
+  var POLL_MS = 12000;          // 30s when chat open
   var MSG_LIMIT = 50;           // per thread
   var CHAT_BUCKET = 'chat';
   var pollTimer = null;
@@ -19479,20 +19479,27 @@ function showSwUpdateToast(reg){
   async function loadThread(otherId, silent){
     if(!canChat() || !otherId) return;
     var now = Date.now();
-    if(silent && now - lastFetchAt < 8000) return; // debounce soft polls
+    if(silent && now - lastFetchAt < 4000) return; // debounce soft polls
     lastFetchAt = now;
     var myId = me().id;
     var box = $('teamChatMsgs');
     if(!silent && box) box.innerHTML = '<div style="font-size:12px;color:#8fb3a8;">Loading…</div>';
     try{
       // Two-sided fetch with limit (free-tier friendly)
-      var q = await sb.from('staff_messages')
-        .select('id, sender_id, recipient_id, body, attachment_path, attachment_name, attachment_type, created_at, read_at')
-        .or('and(sender_id.eq.'+myId+',recipient_id.eq.'+otherId+'),and(sender_id.eq.'+otherId+',recipient_id.eq.'+myId+')')
-        .order('created_at', { ascending: false })
-        .limit(MSG_LIMIT);
-      if(q.error) throw q.error;
-      var rows = (q.data || []).slice().reverse();
+      var cols = 'id, sender_id, recipient_id, body, attachment_path, attachment_name, attachment_type, created_at, read_at';
+      var a = await sb.from('staff_messages').select(cols)
+        .eq('sender_id', myId).eq('recipient_id', otherId)
+        .order('created_at', { ascending: false }).limit(MSG_LIMIT);
+      var b = await sb.from('staff_messages').select(cols)
+        .eq('sender_id', otherId).eq('recipient_id', myId)
+        .order('created_at', { ascending: false }).limit(MSG_LIMIT);
+      if(a.error) throw a.error;
+      if(b.error) throw b.error;
+      var map = {};
+      (a.data||[]).concat(b.data||[]).forEach(function(m){ if(m && m.id) map[m.id] = m; });
+      var rows = Object.keys(map).map(function(k){ return map[k]; });
+      rows.sort(function(x,y){ return new Date(x.created_at) - new Date(y.created_at); });
+      if(rows.length > MSG_LIMIT) rows = rows.slice(rows.length - MSG_LIMIT);
       if(box){
         if(!rows.length){
           box.innerHTML = '<div style="font-size:12px;color:#8fb3a8;">No messages yet. Say hello.</div>';
@@ -19572,16 +19579,27 @@ function showSwUpdateToast(reg){
         var fileEl = $('teamChatFile');
         if(fileEl) fileEl.value = '';
       }
-      var ins = await sb.from('staff_messages').insert({
+      var payload = {
         sender_id: me().id,
         recipient_id: selectedUserId,
-        body: text || (attachment_name ? ('(file) ' + attachment_name) : ''),
-        attachment_path: attachment_path,
-        attachment_name: attachment_name,
-        attachment_type: attachment_type
-      });
+        body: text || (attachment_name ? ('(file) ' + attachment_name) : '')
+      };
+      if(attachment_path){
+        payload.attachment_path = attachment_path;
+        payload.attachment_name = attachment_name;
+        payload.attachment_type = attachment_type || null;
+      }
+      var ins = await sb.from('staff_messages').insert(payload).select().maybeSingle();
       if(ins.error) throw ins.error;
       if(input) input.value = '';
+      // Optimistic: show immediately for sender
+      var box = $('teamChatMsgs');
+      if(box && ins.data){
+        var empty = box.querySelector('div');
+        if(empty && /No messages yet/i.test(empty.textContent||'')) box.innerHTML = '';
+        box.insertAdjacentHTML('beforeend', bubble(ins.data, true));
+        box.scrollTop = box.scrollHeight;
+      }
       await loadThread(selectedUserId, false);
     }catch(e){
       console.warn('sendMessage', e);
