@@ -19324,30 +19324,35 @@ function showSwUpdateToast(reg){
 
 
 
-<!-- Staff Team Chat (peer messaging — not AI) -->
-<button type="button" id="teamChatFab" title="Team chat — message staff" aria-label="Open team chat"
+
+<!-- Staff Team Chat -->
+<button type="button" id="teamChatFab" title="Team chat" aria-label="Open team chat"
   style="position:fixed;right:16px;bottom:16px;z-index:10050;width:58px;height:58px;border-radius:50%;border:2px solid rgba(45,212,191,0.35);cursor:pointer;background:linear-gradient(145deg,#1a6b5c,#0b3630);color:#f2ede0;box-shadow:0 10px 28px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:inherit;padding:0;font-weight:800;font-size:11px;line-height:1.1;">
   <span style="font-size:18px;line-height:1;">💬</span>
   <span style="font-size:9px;letter-spacing:0.06em;margin-top:2px;">CHAT</span>
   <span id="teamChatBadge" style="display:none;position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#e74c3c;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;padding:0 4px;"></span>
 </button>
-<div id="teamChatPanel" role="dialog" aria-label="Team chat" style="display:none;position:fixed;right:16px;bottom:84px;z-index:10051;width:min(420px,calc(100vw - 20px));height:min(560px,calc(100vh - 100px));background:#12221f;color:#e8f0ed;border:1px solid #2a403b;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.45);flex-direction:column;overflow:hidden;font-family:inherit;">
+<div id="teamChatPanel" role="dialog" aria-label="Team chat" style="display:none;position:fixed;right:16px;bottom:84px;z-index:10051;width:min(440px,calc(100vw - 16px));height:min(580px,calc(100vh - 96px));background:#12221f;color:#e8f0ed;border:1px solid #2a403b;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.45);flex-direction:column;overflow:hidden;font-family:inherit;">
   <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#0b3630,#14524a);color:#f2ede0;flex:none;">
     <div style="flex:1;min-width:0;">
       <b style="display:block;font-size:14px;">Team Chat</b>
-      <small style="display:block;font-size:11px;opacity:0.85;">Message staff · images & files</small>
+      <small style="display:block;font-size:11px;opacity:0.85;">Staff messages · edit · unsend · files</small>
     </div>
-    <button type="button" id="teamChatRefresh" title="Refresh" style="background:transparent;border:1px solid rgba(255,255,255,0.2);color:#c7dcd5;border-radius:8px;font-size:11px;padding:4px 8px;cursor:pointer;">Refresh</button>
+    <button type="button" id="teamChatRefresh" style="background:transparent;border:1px solid rgba(255,255,255,0.2);color:#c7dcd5;border-radius:8px;font-size:11px;padding:4px 8px;cursor:pointer;">Refresh</button>
     <button type="button" id="teamChatClose" aria-label="Close" style="background:transparent;border:none;color:#c7dcd5;font-size:22px;cursor:pointer;line-height:1;padding:4px 8px;">×</button>
   </div>
   <div style="display:flex;flex:1;min-height:0;">
-    <div id="teamChatUsers" style="width:38%;min-width:120px;border-right:1px solid #2a403b;overflow-y:auto;background:#0d1816;flex:none;"></div>
+    <div id="teamChatUsers" style="width:36%;min-width:110px;border-right:1px solid #2a403b;overflow-y:auto;background:#0d1816;flex:none;"></div>
     <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
       <div id="teamChatThreadHead" style="padding:8px 10px;border-bottom:1px solid #2a403b;font-size:12px;font-weight:700;color:#c7dcd5;flex:none;">Select a staff member</div>
       <div id="teamChatMsgs" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:#0d1816;"></div>
       <div id="teamChatAttachPrev" style="display:none;padding:6px 10px;font-size:11px;color:#8fb3a8;border-top:1px solid #2a403b;background:#12221f;"></div>
+      <div id="teamChatEditBar" style="display:none;padding:6px 10px;font-size:11px;color:#fbbf24;border-top:1px solid #2a403b;background:#1a2e2a;align-items:center;gap:8px;">
+        <span id="teamChatEditLabel" style="flex:1;">Editing message…</span>
+        <button type="button" id="teamChatEditCancel" style="border:none;background:transparent;color:#c7dcd5;cursor:pointer;font-size:11px;">Cancel</button>
+      </div>
       <div style="display:flex;gap:6px;padding:8px 10px;border-top:1px solid #2a403b;background:#12221f;flex:none;align-items:center;">
-        <label style="cursor:pointer;font-size:18px;line-height:1;padding:4px;" title="Attach image or file">
+        <label style="cursor:pointer;font-size:18px;line-height:1;padding:4px;" title="Attach">
           📎
           <input type="file" id="teamChatFile" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" style="display:none;">
         </label>
@@ -19362,74 +19367,67 @@ function showSwUpdateToast(reg){
   if (window.__teamChatBooted) return;
   window.__teamChatBooted = true;
 
-  // Free-tier guards: no background spam. Poll only while panel is open.
-  var POLL_MS = 12000;          // 30s when chat open
-  var MSG_LIMIT = 50;           // per thread
+  // Free-tier safe: poll only while panel open; stop when closed/hidden
+  var POLL_MS = 10000;
+  var MSG_LIMIT = 60;
   var CHAT_BUCKET = 'chat';
   var pollTimer = null;
   var selectedUserId = null;
   var pendingFile = null;
   var lastFetchAt = 0;
-  var unreadTotal = 0;
+  var editingId = null;
+  var staffCache = [];
 
   function $(id){ return document.getElementById(id); }
-  function esc(s){
-    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  async function authUid(){
+    try{
+      var r = await sb.auth.getUser();
+      if(r && r.data && r.data.user) return r.data.user.id;
+    }catch(e){}
+    try{
+      if(typeof currentUser !== 'undefined' && currentUser && currentUser.id) return currentUser.id;
+    }catch(e){}
+    return null;
   }
-  function me(){
-    return (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
-  }
-  function canChat(){
-    var u = me();
-    return !!(u && u.id && typeof sb !== 'undefined' && sb);
-  }
+  function canChat(){ return typeof sb !== 'undefined' && !!sb; }
 
   function setBadge(n){
     var b = $('teamChatBadge');
     if(!b) return;
-    unreadTotal = n|0;
-    if(unreadTotal > 0){
-      b.style.display = 'flex';
-      b.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal);
-    } else {
-      b.style.display = 'none';
-    }
+    n = n|0;
+    if(n > 0){ b.style.display = 'flex'; b.textContent = n > 99 ? '99+' : String(n); }
+    else b.style.display = 'none';
   }
 
-  function stopPoll(){
-    if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
-  }
+  function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
   function startPoll(){
     stopPoll();
-    // Only while open + logged in — avoids free-tier burn
     pollTimer = setInterval(function(){
       if(!$('teamChatPanel') || $('teamChatPanel').style.display !== 'flex'){ stopPoll(); return; }
-      if(!canChat()) return;
       if(selectedUserId) loadThread(selectedUserId, true);
       else refreshUnreadOnly();
     }, POLL_MS);
   }
 
   async function listStaff(){
-    if(!canChat()) return [];
+    var myId = await authUid();
+    if(!myId) return [];
     try{
       var rows = [];
-      if(typeof loadAllProfiles === 'function'){
-        rows = await loadAllProfiles();
-      } else {
+      if(typeof loadAllProfiles === 'function') rows = await loadAllProfiles();
+      else {
         var r = await sb.from('profiles').select('id, email, full_name, role, approved, last_seen').limit(100);
         rows = r.data || [];
       }
-      var myId = me().id;
-      return (rows || []).filter(function(p){
+      staffCache = (rows || []).filter(function(p){
         return p && p.id && p.id !== myId && (p.approved || p.role === 'admin');
       }).sort(function(a,b){
         return String(a.full_name||a.email||'').localeCompare(String(b.full_name||b.email||''));
       });
-    }catch(e){
-      console.warn('teamChat listStaff', e);
-      return [];
-    }
+      return staffCache;
+    }catch(e){ console.warn(e); return []; }
   }
 
   function renderUsers(users){
@@ -19440,16 +19438,16 @@ function showSwUpdateToast(reg){
       return;
     }
     box.innerHTML = users.map(function(u){
-      var name = esc(u.full_name || u.email || 'User');
-      var role = esc(u.role || '');
       var active = u.id === selectedUserId ? 'background:#1a2e2a;' : '';
       return '<button type="button" data-uid="'+esc(u.id)+'" style="display:block;width:100%;text-align:left;padding:10px 8px;border:none;border-bottom:1px solid #2a403b;cursor:pointer;background:transparent;color:#e8f0ed;font-family:inherit;'+active+'">'
-        +'<div style="font-size:12px;font-weight:700;">'+name+'</div>'
-        +'<div style="font-size:10px;color:#8fb3a8;">'+role+'</div></button>';
+        +'<div style="font-size:12px;font-weight:700;">'+esc(u.full_name||u.email||'User')+'</div>'
+        +'<div style="font-size:10px;color:#8fb3a8;">'+esc(u.role||'')+'</div></button>';
     }).join('');
     box.querySelectorAll('[data-uid]').forEach(function(btn){
       btn.addEventListener('click', function(){
         selectedUserId = btn.getAttribute('data-uid');
+        editingId = null;
+        hideEditBar();
         renderUsers(users);
         var u = users.filter(function(x){ return x.id === selectedUserId; })[0];
         $('teamChatThreadHead').textContent = (u && (u.full_name || u.email)) || 'Chat';
@@ -19458,35 +19456,92 @@ function showSwUpdateToast(reg){
     });
   }
 
+  function fmtTime(iso){
+    try{ return new Date(iso).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+    catch(e){ return ''; }
+  }
+
   function bubble(m, mine){
-    var align = mine ? 'align-self:flex-end;background:#14524a;border-color:#1a6b5c;' : 'align-self:flex-start;background:#1a2e2a;border-color:#2a403b;';
+    if(m.deleted_at){
+      return '<div style="max-width:90%;align-self:'+(mine?'flex-end':'flex-start')+';padding:8px 10px;border-radius:12px;font-size:12px;font-style:italic;color:#8fb3a8;border:1px dashed #2a403b;">Message unsent</div>';
+    }
+    var align = mine
+      ? 'align-self:flex-end;background:#14524a;border-color:#1a6b5c;'
+      : 'align-self:flex-start;background:#1a2e2a;border-color:#2a403b;';
     var body = esc(m.body || '');
+    var edited = m.edited_at ? ' <span style="opacity:0.7;">(edited)</span>' : '';
     var att = '';
     if(m.attachment_path){
-      var label = esc(m.attachment_name || 'Attachment');
-      att = '<div style="margin-top:6px;"><button type="button" data-att="'+esc(m.attachment_path)+'" data-attname="'+label+'" style="font-size:11px;background:#0d1816;border:1px solid #2a403b;color:#2dd4bf;border-radius:8px;padding:4px 8px;cursor:pointer;">📎 '+label+'</button></div>';
+      att = '<div style="margin-top:6px;"><button type="button" data-att="'+esc(m.attachment_path)+'" data-attname="'+esc(m.attachment_name||'file')+'" style="font-size:11px;background:#0d1816;border:1px solid #2a403b;color:#2dd4bf;border-radius:8px;padding:4px 8px;cursor:pointer;">📎 '+esc(m.attachment_name||'Attachment')+'</button></div>';
     }
-    var t = '';
-    try{
-      t = new Date(m.created_at).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-    }catch(e){}
-    return '<div style="max-width:92%;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.4;border:1px solid;'+align+'">'
-      + (body ? '<div style="white-space:pre-wrap;word-break:break-word;">'+body+'</div>' : '')
+    var actions = '';
+    if(mine){
+      actions = '<div style="margin-top:4px;display:flex;gap:8px;justify-content:flex-end;">'
+        +'<button type="button" data-edit="'+esc(m.id)+'" style="background:none;border:none;color:#a7f3d0;font-size:10px;cursor:pointer;padding:0;">Edit</button>'
+        +'<button type="button" data-unsend="'+esc(m.id)+'" style="background:none;border:none;color:#fca5a5;font-size:10px;cursor:pointer;padding:0;">Unsend</button>'
+        +'</div>';
+    }
+    return '<div data-mid="'+esc(m.id)+'" style="max-width:92%;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.4;border:1px solid;'+align+'">'
+      + (body ? '<div style="white-space:pre-wrap;word-break:break-word;">'+body+edited+'</div>' : '')
       + att
-      + '<div style="font-size:10px;opacity:0.7;margin-top:4px;">'+esc(t)+'</div></div>';
+      + '<div style="font-size:10px;opacity:0.7;margin-top:4px;">'+esc(fmtTime(m.created_at))+'</div>'
+      + actions
+      + '</div>';
+  }
+
+  function wireMsgActions(box){
+    if(!box) return;
+    box.querySelectorAll('[data-att]').forEach(function(btn){
+      btn.addEventListener('click', function(){ openAttachment(btn.getAttribute('data-att')); });
+    });
+    box.querySelectorAll('[data-edit]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = btn.getAttribute('data-edit');
+        var el = box.querySelector('[data-mid="'+id+'"]');
+        var text = '';
+        if(el){
+          var d = el.querySelector('div');
+          text = d ? d.textContent.replace(/\s*\(edited\)\s*$/,'').trim() : '';
+        }
+        startEdit(id, text);
+      });
+    });
+    box.querySelectorAll('[data-unsend]').forEach(function(btn){
+      btn.addEventListener('click', function(){ unsendMessage(btn.getAttribute('data-unsend')); });
+    });
+  }
+
+  function showEditBar(){
+    var bar = $('teamChatEditBar');
+    if(bar) bar.style.display = 'flex';
+    var send = $('teamChatSend');
+    if(send) send.textContent = 'Save';
+  }
+  function hideEditBar(){
+    editingId = null;
+    var bar = $('teamChatEditBar');
+    if(bar) bar.style.display = 'none';
+    var send = $('teamChatSend');
+    if(send) send.textContent = 'Send';
+  }
+  function startEdit(id, text){
+    editingId = id;
+    var input = $('teamChatInput');
+    if(input){ input.value = text || ''; input.focus(); }
+    showEditBar();
   }
 
   async function loadThread(otherId, silent){
     if(!canChat() || !otherId) return;
+    var myId = await authUid();
+    if(!myId) return;
     var now = Date.now();
-    if(silent && now - lastFetchAt < 4000) return; // debounce soft polls
+    if(silent && now - lastFetchAt < 3500) return;
     lastFetchAt = now;
-    var myId = me().id;
     var box = $('teamChatMsgs');
     if(!silent && box) box.innerHTML = '<div style="font-size:12px;color:#8fb3a8;">Loading…</div>';
     try{
-      // Two-sided fetch with limit (free-tier friendly)
-      var cols = 'id, sender_id, recipient_id, body, attachment_path, attachment_name, attachment_type, created_at, read_at';
+      var cols = 'id, sender_id, recipient_id, body, attachment_path, attachment_name, attachment_type, created_at, read_at, edited_at, deleted_at';
       var a = await sb.from('staff_messages').select(cols)
         .eq('sender_id', myId).eq('recipient_id', otherId)
         .order('created_at', { ascending: false }).limit(MSG_LIMIT);
@@ -19501,31 +19556,28 @@ function showSwUpdateToast(reg){
       rows.sort(function(x,y){ return new Date(x.created_at) - new Date(y.created_at); });
       if(rows.length > MSG_LIMIT) rows = rows.slice(rows.length - MSG_LIMIT);
       if(box){
-        if(!rows.length){
-          box.innerHTML = '<div style="font-size:12px;color:#8fb3a8;">No messages yet. Say hello.</div>';
-        } else {
+        if(!rows.length) box.innerHTML = '<div style="font-size:12px;color:#8fb3a8;">No messages yet. Say hello.</div>';
+        else {
           box.innerHTML = rows.map(function(m){ return bubble(m, m.sender_id === myId); }).join('');
           box.scrollTop = box.scrollHeight;
-          box.querySelectorAll('[data-att]').forEach(function(btn){
-            btn.addEventListener('click', function(){ openAttachment(btn.getAttribute('data-att'), btn.getAttribute('data-attname')); });
-          });
+          wireMsgActions(box);
         }
       }
-      // Mark incoming as read (one update, not a loop)
-      var unreadIds = rows.filter(function(m){ return m.sender_id === otherId && !m.read_at; }).map(function(m){ return m.id; });
+      var unreadIds = rows.filter(function(m){ return m.sender_id === otherId && !m.read_at && !m.deleted_at; }).map(function(m){ return m.id; });
       if(unreadIds.length){
-        sb.from('staff_messages').update({ read_at: new Date().toISOString() }).in('id', unreadIds).then(function(){
-          refreshUnreadOnly();
-        }).catch(function(){});
+        sb.from('staff_messages').update({ read_at: new Date().toISOString() }).in('id', unreadIds)
+          .then(function(){ refreshUnreadOnly(); }).catch(function(){});
       }
     }catch(e){
       console.warn('loadThread', e);
       if(box && !silent){
         var msg = (e && e.message) ? e.message : String(e);
-        if(/relation|does not exist|staff_messages/i.test(msg)){
-          box.innerHTML = '<div style="font-size:12px;color:#f59e0b;line-height:1.45;padding:8px;">Team chat needs a one-time Supabase setup.<br>Run the SQL in <b>STAFF_CHAT_SETUP.md</b> (SQL Editor), then Refresh.</div>';
+        if(/column.*edited_at|deleted_at/i.test(msg)){
+          box.innerHTML = '<div style="font-size:12px;color:#f59e0b;padding:8px;line-height:1.4;">Chat table needs an update. Run the <b>ALTER TABLE</b> SQL from the latest setup message, then Refresh.</div>';
+        } else if(/relation|does not exist|staff_messages/i.test(msg)){
+          box.innerHTML = '<div style="font-size:12px;color:#f59e0b;padding:8px;">Run the Team Chat SQL in Supabase first.</div>';
         } else {
-          box.innerHTML = '<div style="font-size:12px;color:#e74c3c;">Could not load messages.<br>'+esc(msg)+'</div>';
+          box.innerHTML = '<div style="font-size:12px;color:#e74c3c;">'+esc(msg)+'</div>';
         }
       }
     }
@@ -19534,78 +19586,99 @@ function showSwUpdateToast(reg){
   async function refreshUnreadOnly(){
     if(!canChat()) return;
     try{
-      var myId = me().id;
-      var r = await sb.from('staff_messages')
-        .select('id', { count: 'exact', head: true })
-        .eq('recipient_id', myId)
-        .is('read_at', null);
+      var myId = await authUid();
+      if(!myId) return;
+      var r = await sb.from('staff_messages').select('id', { count:'exact', head:true })
+        .eq('recipient_id', myId).is('read_at', null).is('deleted_at', null);
       setBadge(r.count || 0);
-    }catch(e){ /* table may not exist yet */ }
+    }catch(e){}
   }
 
-  async function openAttachment(path, name){
-    if(!canChat() || !path) return;
+  async function openAttachment(path){
+    if(!path) return;
     try{
       var r = await sb.storage.from(CHAT_BUCKET).createSignedUrl(path, 3600);
       if(r.error) throw r.error;
       if(r.data && r.data.signedUrl) window.open(r.data.signedUrl, '_blank', 'noopener');
-    }catch(e){
-      alert('Could not open file: ' + (e.message || e));
-    }
+    }catch(e){ alert('Could not open file: ' + (e.message||e)); }
   }
 
-  async function sendMessage(){
-    if(!canChat()){ alert('Sign in to use team chat.'); return; }
+  async function unsendMessage(id){
+    if(!id || !confirm('Unsend this message for everyone?')) return;
+    try{
+      var myId = await authUid();
+      var r = await sb.from('staff_messages').update({
+        deleted_at: new Date().toISOString(),
+        body: null,
+        attachment_path: null
+      }).eq('id', id).eq('sender_id', myId);
+      if(r.error) throw r.error;
+      if(selectedUserId) await loadThread(selectedUserId, false);
+    }catch(e){ alert('Unsend failed: ' + (e.message||e)); }
+  }
+
+  async function sendOrSave(){
+    if(!canChat()){ alert('Sign in first.'); return; }
+    var myId = await authUid();
+    if(!myId){ alert('Session missing. Sign out and sign in again.'); return; }
     if(!selectedUserId){ alert('Select a staff member first.'); return; }
     var input = $('teamChatInput');
     var text = (input && input.value || '').trim();
-    if(!text && !pendingFile) return;
     var sendBtn = $('teamChatSend');
     if(sendBtn) sendBtn.disabled = true;
     try{
+      if(editingId){
+        if(!text){ alert('Message cannot be empty.'); return; }
+        var up = await sb.from('staff_messages').update({
+          body: text,
+          edited_at: new Date().toISOString()
+        }).eq('id', editingId).eq('sender_id', myId);
+        if(up.error) throw up.error;
+        hideEditBar();
+        if(input) input.value = '';
+        await loadThread(selectedUserId, false);
+        return;
+      }
+
+      if(!text && !pendingFile) return;
+
       var attachment_path = null, attachment_name = null, attachment_type = null;
       if(pendingFile){
         var f = pendingFile;
-        var safe = String(f.name || 'file').replace(/[^\w.\-]+/g,'_').slice(0,80);
-        var path = me().id + '/' + Date.now() + '_' + safe;
-        var up = await sb.storage.from(CHAT_BUCKET).upload(path, f, { upsert: false, contentType: f.type || undefined });
-        if(up.error) throw up.error;
+        var safe = String(f.name||'file').replace(/[^\w.\-]+/g,'_').slice(0,80);
+        var path = myId + '/' + Date.now() + '_' + safe;
+        var upl = await sb.storage.from(CHAT_BUCKET).upload(path, f, { upsert:false, contentType: f.type||undefined });
+        if(upl.error) throw upl.error;
         attachment_path = path;
         attachment_name = f.name || safe;
-        attachment_type = f.type || '';
+        attachment_type = f.type || null;
         pendingFile = null;
         var prev = $('teamChatAttachPrev');
-        if(prev){ prev.style.display = 'none'; prev.textContent = ''; }
+        if(prev){ prev.style.display='none'; prev.textContent=''; }
         var fileEl = $('teamChatFile');
         if(fileEl) fileEl.value = '';
       }
+
       var payload = {
-        sender_id: me().id,
+        sender_id: myId,
         recipient_id: selectedUserId,
         body: text || (attachment_name ? ('(file) ' + attachment_name) : '')
       };
       if(attachment_path){
         payload.attachment_path = attachment_path;
         payload.attachment_name = attachment_name;
-        payload.attachment_type = attachment_type || null;
+        payload.attachment_type = attachment_type;
       }
+
       var ins = await sb.from('staff_messages').insert(payload).select().maybeSingle();
       if(ins.error) throw ins.error;
       if(input) input.value = '';
-      // Optimistic: show immediately for sender
-      var box = $('teamChatMsgs');
-      if(box && ins.data){
-        var empty = box.querySelector('div');
-        if(empty && /No messages yet/i.test(empty.textContent||'')) box.innerHTML = '';
-        box.insertAdjacentHTML('beforeend', bubble(ins.data, true));
-        box.scrollTop = box.scrollHeight;
-      }
       await loadThread(selectedUserId, false);
     }catch(e){
       console.warn('sendMessage', e);
       var msg = (e && e.message) ? e.message : String(e);
-      if(/bucket|not found|row-level|RLS|permission/i.test(msg)){
-        alert('Chat storage/table not ready. Run STAFF_CHAT_SETUP.md in Supabase SQL Editor (and create storage bucket "chat").\n\n' + msg);
+      if(/row-level security|42501/i.test(msg)){
+        alert('Permission blocked by Supabase RLS.\n\nRun ALL of the Team Chat SQL (including GRANT + policies) while signed in as project owner, then try again.\n\nAlso: Sign out and Sign in once so your session is fresh.');
       } else {
         alert('Send failed: ' + msg);
       }
@@ -19617,13 +19690,11 @@ function showSwUpdateToast(reg){
   async function openPanel(){
     var panel = $('teamChatPanel');
     if(!panel) return;
-    if(!canChat()){
-      alert('Sign in to use team chat.');
-      return;
-    }
+    if(!canChat()){ alert('Sign in to chat.'); return; }
+    var uid = await authUid();
+    if(!uid){ alert('Sign out and sign in again.'); return; }
     panel.style.display = 'flex';
-    var users = await listStaff();
-    renderUsers(users);
+    renderUsers(await listStaff());
     await refreshUnreadOnly();
     if(selectedUserId) await loadThread(selectedUserId, false);
     startPoll();
@@ -19631,14 +19702,14 @@ function showSwUpdateToast(reg){
   function closePanel(){
     var panel = $('teamChatPanel');
     if(panel) panel.style.display = 'none';
-    stopPoll(); // critical for free tier
+    stopPoll();
+    hideEditBar();
   }
 
   function ready(fn){
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
   }
-
   ready(function(){
     var fab = $('teamChatFab');
     if(!fab) return;
@@ -19647,41 +19718,32 @@ function showSwUpdateToast(reg){
       if(panel && panel.style.display === 'flex') closePanel();
       else openPanel();
     });
-    var closeBtn = $('teamChatClose');
-    if(closeBtn) closeBtn.addEventListener('click', closePanel);
-    var refreshBtn = $('teamChatRefresh');
-    if(refreshBtn) refreshBtn.addEventListener('click', function(){
+    $('teamChatClose') && $('teamChatClose').addEventListener('click', closePanel);
+    $('teamChatRefresh') && $('teamChatRefresh').addEventListener('click', function(){
       if(selectedUserId) loadThread(selectedUserId, false);
       else openPanel();
     });
-    var sendBtn = $('teamChatSend');
-    if(sendBtn) sendBtn.addEventListener('click', sendMessage);
-    var input = $('teamChatInput');
-    if(input) input.addEventListener('keydown', function(e){
-      if(e.key === 'Enter'){ e.preventDefault(); sendMessage(); }
+    $('teamChatSend') && $('teamChatSend').addEventListener('click', sendOrSave);
+    $('teamChatEditCancel') && $('teamChatEditCancel').addEventListener('click', function(){
+      hideEditBar();
+      var input = $('teamChatInput');
+      if(input) input.value = '';
     });
-    var fileEl = $('teamChatFile');
-    if(fileEl) fileEl.addEventListener('change', function(){
+    $('teamChatInput') && $('teamChatInput').addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); sendOrSave(); }
+    });
+    $('teamChatFile') && $('teamChatFile').addEventListener('change', function(){
+      var fileEl = $('teamChatFile');
       pendingFile = (fileEl.files && fileEl.files[0]) || null;
       var prev = $('teamChatAttachPrev');
       if(prev){
-        if(pendingFile){
-          prev.style.display = 'block';
-          prev.textContent = 'Attached: ' + pendingFile.name + ' (will upload on Send)';
-        } else {
-          prev.style.display = 'none';
-          prev.textContent = '';
-        }
+        if(pendingFile){ prev.style.display='block'; prev.textContent='Attached: '+pendingFile.name; }
+        else { prev.style.display='none'; prev.textContent=''; }
       }
     });
-
-    // One unread check after login settles — not a loop
-    setTimeout(function(){
-      if(canChat()) refreshUnreadOnly();
-    }, 4000);
+    setTimeout(function(){ refreshUnreadOnly(); }, 5000);
   });
 
-  // Stop polls if user signs out / page hidden long-term
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'hidden') stopPoll();
     else if($('teamChatPanel') && $('teamChatPanel').style.display === 'flex') startPoll();
