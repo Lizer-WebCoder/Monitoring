@@ -9307,85 +9307,7 @@ body.dark header .stat.stat-warn .lbl{
   --ux-danger:#b91c1c;
 }
 
-/* --- Login: softer cube field, grounded card --- */
-#loginOverlay{
-  background: linear-gradient(160deg, #0a2f2a 0%, #0f3d36 45%, #12312b 100%) !important;
-}
-#loginOverlay .login-bg,
-#loginOverlay .iso-base,
-#loginOverlay .iso-grid{
-  opacity: 0.42 !important;
-}
-#loginOverlay .iso-breathe{ opacity: 0.55 !important; }
-#loginOverlay .login-orb{ opacity: 0.35 !important; filter: blur(48px) !important; }
-
-.login-card{
-  background: #ffffff !important;
-  border: 1px solid rgba(255,255,255,0.55) !important;
-  box-shadow:
-    0 8px 24px rgba(0,0,0,0.18),
-    0 28px 64px rgba(0,0,0,0.22),
-    0 0 0 1px rgba(15,76,68,0.06) !important;
-  padding: 28px 26px 24px !important;
-  border-radius: 16px !important;
-  max-width: 380px !important;
-}
-.login-brand-mark{
-  width: 46px !important; height: 46px !important;
-  border-radius: 12px !important;
-  border: 1px solid rgba(255,255,255,0.25) !important;
-  box-shadow:
-    0 1px 0 rgba(255,255,255,0.2) inset,
-    0 8px 18px rgba(15,76,68,0.35) !important;
-  margin-bottom: 12px !important;
-}
-.login-card h1{ font-size: 18px !important; margin: 0 0 2px !important; letter-spacing: -0.02em !important; }
-.login-card p{ margin: 0 0 14px !important; font-size: 12.5px !important; color: #5a726b !important; }
-.login-card label{
-  margin: 10px 0 5px !important;
-  font-size: 10.5px !important;
-  letter-spacing: 0.05em !important;
-  color: #3d5c54 !important;
-}
-.login-card input{
-  padding: 10px 12px !important;
-  border-radius: 10px !important;
-  border: 1px solid #d5e5df !important;
-}
-.login-card input:focus{
-  border-color: #1a7a6d !important;
-  box-shadow: 0 0 0 3px rgba(26,122,109,0.16) !important;
-}
-.login-card button#loginBtn,
-.login-card > button#loginBtn{
-  margin-top: 14px !important;
-  border-radius: 10px !important;
-  padding: 12px 14px !important;
-  background: linear-gradient(180deg, #1a7a6d 0%, #14524a 100%) !important;
-  color: #fff !important;
-  font-weight: 700 !important;
-  box-shadow: 0 4px 12px rgba(20,82,74,0.28) !important;
-  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease !important;
-}
-.login-card button#loginBtn:hover{
-  filter: brightness(1.06) !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 6px 16px rgba(20,82,74,0.34) !important;
-  background: linear-gradient(180deg, #1f8a7b 0%, #14524a 100%) !important;
-  color: #fff !important;
-}
-.login-card button#loginBtn:active{ transform: translateY(0) !important; }
-
-/* Chat on login: quieter, doesn't fight the card */
-body:not(.app-ready) #teamChatFab,
-#loginOverlay ~ #teamChatFab,
-body.login-open #teamChatFab{
-  opacity: 0.88;
-  width: 48px !important; height: 48px !important;
-  bottom: 14px !important; right: 14px !important;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.28) !important;
-}
-
+/* Login visuals handled by dr-care-login-craft */
 /* --- Header compact --- */
 header{
   padding: 10px 16px 12px !important;
@@ -9743,6 +9665,320 @@ body:not(.dark) main{
 }
 </style>
 
+
+<style id="dr-care-login-craft">
+/* ========== Login: high-craft clinical (Linear/Stripe/healthtech) ========== */
+#loginOverlay{
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 20000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px 16px !important;
+  background: #06241f !important;
+}
+#loginOverlay.hidden{ display: none !important; }
+
+/* Hide dashboard chrome on login */
+body:has(#loginOverlay:not(.hidden)) #shortcutHint,
+body:has(#loginOverlay:not(.hidden)) #teamChatFab,
+body:has(#loginOverlay:not(.hidden)) #teamChatPanel,
+body:has(#loginOverlay:not(.hidden)) header,
+body:has(#loginOverlay:not(.hidden)) .toolbar,
+body:has(#loginOverlay:not(.hidden)) #groupsContainer,
+body:has(#loginOverlay:not(.hidden)) .app-shell > :not(#loginOverlay){
+  /* keep structure; hard-hide floating UI */
+}
+body:has(#loginOverlay:not(.hidden)) #shortcutHint{ display: none !important; }
+body:has(#loginOverlay:not(.hidden)) #teamChatFab{ display: none !important; }
+body:has(#loginOverlay:not(.hidden)) #teamChatPanel{ display: none !important; }
+
+/* Background layers */
+#loginOverlay .login-bg{
+  position: absolute !important;
+  inset: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+#loginOverlay .login-aurora{
+  position: absolute;
+  width: 70vmax; height: 70vmax;
+  left: -20%; top: -25%;
+  background: radial-gradient(circle at 30% 30%, rgba(45,212,191,0.28) 0%, rgba(20,82,74,0.12) 35%, transparent 65%);
+  filter: blur(8px);
+  animation: loginAuroraA 14s ease-in-out infinite alternate;
+}
+#loginOverlay .login-aurora-2{
+  left: auto; right: -25%; top: auto; bottom: -30%;
+  width: 65vmax; height: 65vmax;
+  background: radial-gradient(circle at 60% 40%, rgba(15,118,110,0.35) 0%, rgba(6,36,31,0.1) 40%, transparent 70%);
+  animation: loginAuroraB 18s ease-in-out infinite alternate;
+}
+#loginOverlay .login-mesh{
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(125deg, transparent 40%, rgba(45,212,191,0.05) 50%, transparent 60%),
+    linear-gradient(rgba(232,245,241,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232,245,241,0.03) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 45%, black 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 0%, transparent 75%);
+  opacity: 0.9;
+}
+#loginOverlay .login-grid{
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(30deg, transparent 48%, rgba(94,234,212,0.07) 49%, rgba(94,234,212,0.07) 51%, transparent 52%),
+    linear-gradient(-30deg, transparent 48%, rgba(94,234,212,0.05) 49%, rgba(94,234,212,0.05) 51%, transparent 52%);
+  background-size: 72px 72px;
+  opacity: 0.35;
+  animation: loginGridDrift 28s linear infinite;
+}
+#loginOverlay .login-spotlight{
+  position: absolute;
+  width: min(720px, 90vw);
+  height: min(720px, 90vw);
+  left: 50%; top: 48%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255,255,255,0.10) 0%, rgba(45,212,191,0.08) 28%, transparent 68%);
+  animation: loginSpotPulse 6.5s ease-in-out infinite;
+}
+#loginOverlay .login-vignette{
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(2,16,14,0.55) 100%);
+}
+
+@keyframes loginAuroraA{
+  from{ transform: translate(0,0) scale(1); }
+  to{ transform: translate(4%, 3%) scale(1.06); }
+}
+@keyframes loginAuroraB{
+  from{ transform: translate(0,0) scale(1.05); }
+  to{ transform: translate(-5%, -2%) scale(1); }
+}
+@keyframes loginGridDrift{
+  from{ background-position: 0 0, 0 0; }
+  to{ background-position: 72px 36px, -72px 36px; }
+}
+@keyframes loginSpotPulse{
+  0%,100%{ opacity: 0.85; transform: translate(-50%,-50%) scale(1); }
+  50%{ opacity: 1; transform: translate(-50%,-50%) scale(1.04); }
+}
+@keyframes loginCardIn{
+  from{ opacity: 0; transform: translateY(14px) scale(0.98); }
+  to{ opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Card */
+#loginOverlay .login-card{
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  max-width: 400px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%) !important;
+  border-radius: 18px !important;
+  padding: 28px 28px 22px !important;
+  border: 1px solid rgba(255,255,255,0.65) !important;
+  box-shadow:
+    0 0 0 1px rgba(15,76,68,0.06),
+    0 1px 0 rgba(255,255,255,0.9) inset,
+    0 18px 50px rgba(0,0,0,0.28),
+    0 4px 16px rgba(6,36,31,0.2) !important;
+  overflow: hidden;
+  animation: loginCardIn 0.55s cubic-bezier(.22,1,.36,1) both;
+}
+#loginOverlay .login-card-accent{
+  position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, #0f4c44, #2dd4bf 45%, #0f4c44);
+  opacity: 0.95;
+}
+#loginOverlay .login-brand-row{
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+  animation: loginCardIn 0.55s cubic-bezier(.22,1,.36,1) 0.05s both;
+}
+#loginOverlay .login-brand-mark{
+  position: relative;
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1a7a6d, #0f4c44);
+  box-shadow: 0 10px 22px rgba(15,76,68,0.35), 0 0 0 1px rgba(255,255,255,0.18) inset;
+  display: grid; place-items: center;
+  flex: none;
+  margin: 0 !important;
+}
+#loginOverlay .login-mark-svg{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.95; }
+#loginOverlay .login-mark-text{
+  position: relative; z-index: 1;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #e8fff6;
+  margin-top: 14px;
+}
+#loginOverlay .login-brand-copy h1{
+  margin: 0 !important; font-size: 20px !important; font-weight: 800 !important;
+  letter-spacing: -0.03em !important; color: #0f2924 !important;
+}
+#loginOverlay .login-brand-copy p,
+#loginOverlay #loginSub{
+  margin: 2px 0 0 !important; font-size: 12px !important; color: #5a726b !important;
+  line-height: 1.35 !important;
+}
+#loginOverlay .login-lead{
+  margin: 0 0 16px !important; font-size: 13px !important; color: #3d5c54 !important;
+  line-height: 1.45 !important;
+  animation: loginCardIn 0.55s cubic-bezier(.22,1,.36,1) 0.1s both;
+}
+#loginOverlay .login-field{
+  margin-bottom: 12px;
+  animation: loginCardIn 0.55s cubic-bezier(.22,1,.36,1) 0.14s both;
+}
+#loginOverlay .login-field:nth-of-type(2){ animation-delay: 0.18s; }
+#loginOverlay .login-label-row{
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+#loginOverlay label{
+  display: block !important;
+  margin: 0 0 6px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: #3d5c54 !important;
+}
+#loginOverlay .login-input-wrap{
+  position: relative;
+  display: flex; align-items: center;
+}
+#loginOverlay .login-ico{
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: #7a948c; pointer-events: none; display: flex;
+}
+#loginOverlay .login-input-wrap input{
+  width: 100% !important;
+  padding: 11px 42px 11px 40px !important;
+  border-radius: 11px !important;
+  border: 1px solid #d5e5df !important;
+  background: #fff !important;
+  color: #12312b !important;
+  font-size: 14px !important;
+  transition: border-color .15s, box-shadow .15s, background .15s !important;
+  box-shadow: 0 1px 0 rgba(15,76,68,0.02) !important;
+}
+#loginOverlay .login-input-wrap input:hover{
+  border-color: #b7d5cb !important;
+}
+#loginOverlay .login-input-wrap input:focus{
+  outline: none !important;
+  border-color: #1a7a6d !important;
+  box-shadow: 0 0 0 4px rgba(26,122,109,0.14) !important;
+  background: #fff !important;
+}
+#loginOverlay .login-eye{
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: none; background: transparent; color: #7a948c;
+  width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+  display: grid; place-items: center;
+}
+#loginOverlay .login-eye:hover{ background: #e8f5f1; color: #0f4c44; }
+#loginOverlay .login-text-link{
+  border: none !important; background: none !important;
+  color: #14524a !important; font-size: 12px !important; font-weight: 600 !important;
+  cursor: pointer; padding: 0 !important; text-decoration: none !important;
+}
+#loginOverlay .login-text-link:hover{ color: #0f4c44 !important; text-decoration: underline !important; }
+
+#loginOverlay .login-submit,
+#loginOverlay button#loginBtn{
+  width: 100% !important;
+  margin-top: 6px !important;
+  border: none !important;
+  border-radius: 11px !important;
+  padding: 12px 16px !important;
+  min-height: 46px;
+  background: linear-gradient(180deg, #1c8576 0%, #14524a 100%) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.01em !important;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 8px 20px rgba(15,76,68,0.28) !important;
+  position: relative;
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease !important;
+  animation: loginCardIn 0.55s cubic-bezier(.22,1,.36,1) 0.22s both;
+  display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
+}
+#loginOverlay .login-submit::after{
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.18) 48%, transparent 62%);
+  transform: translateX(-120%);
+  transition: transform .55s ease;
+}
+#loginOverlay .login-submit:hover{
+  transform: translateY(-1px) !important;
+  filter: brightness(1.05);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 12px 26px rgba(15,76,68,0.34) !important;
+  color: #fff !important;
+}
+#loginOverlay .login-submit:hover::after{ transform: translateX(120%); }
+#loginOverlay .login-submit:active{ transform: translateY(0) !important; }
+#loginOverlay .login-submit.is-loading{
+  pointer-events: none; opacity: 0.92;
+}
+#loginOverlay .login-submit.is-loading .login-btn-label{ opacity: 0.0; }
+#loginOverlay .login-btn-spin{
+  display: none;
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: loginSpin .7s linear infinite;
+  position: absolute;
+}
+#loginOverlay .login-submit.is-loading .login-btn-spin{ display: block; }
+@keyframes loginSpin{ to{ transform: rotate(360deg); } }
+
+#loginOverlay .login-err{
+  margin-top: 10px !important;
+  color: #b91c1c !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+#loginOverlay .login-note{
+  margin-top: 12px !important;
+  font-size: 11.5px !important;
+  color: #6b857c !important;
+  line-height: 1.45 !important;
+}
+#loginOverlay .login-footer{
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e6efeb;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap;
+}
+#loginOverlay .login-help-quiet{
+  font-size: 11px; color: #8aa399;
+}
+#loginOverlay #toggleAuthMode{
+  width: auto !important;
+  margin: 0 !important;
+  text-align: left !important;
+  text-decoration: none !important;
+}
+
+/* Hide old muddy iso layers if still present */
+#loginOverlay .iso-base,
+#loginOverlay .iso-breathe,
+#loginOverlay .iso-grid,
+#loginOverlay .iso-grid-2,
+#loginOverlay .iso-shine,
+#loginOverlay .glow,
+#loginOverlay .vignette,
+#loginOverlay .login-orb{ display: none !important; }
+</style>
+
 </head>
 <body>
 
@@ -9769,38 +10005,84 @@ body:not(.dark) main{
 
 <div id="loginOverlay">
   <div class="login-bg" aria-hidden="true">
-    <div class="iso-base"></div>
-    <div class="iso-breathe">
-      <div class="iso-grid"></div>
-      <div class="iso-grid-2"></div>
-    </div>
-    <div class="iso-shine"></div>
-    <div class="glow glow-1"></div>
-    <div class="glow glow-2"></div>
-    <div class="glow glow-3"></div>
-    <div class="glow glow-4"></div>
-    <div class="vignette"></div>
+    <div class="login-aurora"></div>
+    <div class="login-aurora login-aurora-2"></div>
+    <div class="login-mesh"></div>
+    <div class="login-grid"></div>
+    <div class="login-spotlight"></div>
+    <div class="login-vignette"></div>
   </div>
-  <div class="login-card">
-    <div class="login-brand-mark">DR</div>
-    <h1 id="loginTitle">DR CARE — Sign in</h1>
-    <p id="loginSub">Divine Rays · Patient Care Tracker · staff accounts</p>
-    <label for="loginEmail">Medical ID / Email</label>
-    <input type="email" id="loginEmail" placeholder="name@clinic.com" autocomplete="username">
-    <label for="loginPassword">Password</label>
-    <input type="password" id="loginPassword" autocomplete="current-password">
-    <div id="signupNameWrap" style="display:none;">
-      <label for="loginFullName">Full name</label>
-      <input type="text" id="loginFullName" placeholder="Your name" autocomplete="name">
+  <div class="login-card login-card-enter">
+    <div class="login-card-accent" aria-hidden="true"></div>
+    <div class="login-brand-row">
+      <div class="login-brand-mark" aria-hidden="true">
+        <svg class="login-mark-svg" viewBox="0 0 48 48" width="28" height="28" fill="none">
+          <rect x="4" y="4" width="40" height="40" rx="10" fill="url(#drMarkGrad)"/>
+          <path d="M10 24h8.5l2.2-6.5 3.2 13 2.4-9.2L29 24H38" stroke="#e8fff6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="drMarkGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1a7a6d"/>
+              <stop offset="1" stop-color="#0f4c44"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="login-mark-text">DR</span>
+      </div>
+      <div class="login-brand-copy">
+        <h1 id="loginTitle">DR CARE</h1>
+        <p id="loginSub">Divine Rays · Patient Care Tracker</p>
+      </div>
     </div>
-    <button id="loginBtn">Sign in</button>
+    <p class="login-lead" id="loginLead">Sign in with your staff account to open the mission roster.</p>
+
+    <div class="login-field">
+      <label for="loginEmail">Medical ID / Email</label>
+      <div class="login-input-wrap">
+        <span class="login-ico" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+        </span>
+        <input type="email" id="loginEmail" placeholder="name@clinic.com" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="login-field">
+      <div class="login-label-row">
+        <label for="loginPassword">Password</label>
+        <button type="button" id="forgotPasswordBtn" class="login-text-link">Forgot password?</button>
+      </div>
+      <div class="login-input-wrap">
+        <span class="login-ico" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        </span>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+        <button type="button" id="togglePasswordBtn" class="login-eye" aria-label="Show password" title="Show password">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="signupNameWrap" class="login-field" style="display:none;">
+      <label for="loginFullName">Full name</label>
+      <div class="login-input-wrap">
+        <span class="login-ico" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <input type="text" id="loginFullName" placeholder="Your name" autocomplete="name">
+      </div>
+    </div>
+
+    <button id="loginBtn" type="button" class="login-submit">
+      <span class="login-btn-label">Sign in</span>
+      <span class="login-btn-spin" aria-hidden="true"></span>
+    </button>
     <div class="login-err" id="loginErr"></div>
     <div class="login-note" id="loginNote">
-      Sign in with your own email. New staff: use “Need an account?” below, then ask an admin to set your role.
+      New staff: create an account below, then ask an admin to approve your role.
     </div>
-    <button type="button" id="toggleAuthMode" style="background:none;border:none;color:var(--teal);font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline;width:100%;">
-      Need an account? Sign up
-    </button>
+    <div class="login-footer">
+      <button type="button" id="toggleAuthMode" class="login-text-link login-toggle-mode">Need an account? Sign up</button>
+      <span class="login-help-quiet">Staff access only</span>
+    </div>
   </div>
 </div>
 
@@ -17326,7 +17608,62 @@ function renderMcaFileCard(dataUrl, meta){
         win.document.write('<!DOCTYPE html><html><head><title>' + String(name).replace(/</g,'') + '</title>' +
           '<style>html,body{margin:0;background:#0f172a;height:100%;display:grid;place-items:center}' +
           'img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body>' +
-          '<img src="' + dataUrl + '" alt=""></body></html>');
+          '<img src="' + dataUrl + '" alt="">
+<script>
+(function(){
+  function ready(fn){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  ready(function(){
+    var eye = document.getElementById('togglePasswordBtn');
+    var pass = document.getElementById('loginPassword');
+    if(eye && pass){
+      eye.addEventListener('click', function(){
+        var show = pass.type === 'password';
+        pass.type = show ? 'text' : 'password';
+        eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        eye.title = show ? 'Hide password' : 'Show password';
+      });
+    }
+    var forgot = document.getElementById('forgotPasswordBtn');
+    if(forgot){
+      forgot.addEventListener('click', async function(){
+        var emailEl = document.getElementById('loginEmail');
+        var err = document.getElementById('loginErr');
+        var email = (emailEl && emailEl.value || '').trim();
+        if(!email){
+          if(err){ err.style.display='block'; err.textContent='Enter your email above, then click Forgot password.'; }
+          if(emailEl) emailEl.focus();
+          return;
+        }
+        if(typeof sb === 'undefined' || !sb){ alert('Not connected.'); return; }
+        forgot.disabled = true;
+        try{
+          var redirectTo = location.origin + location.pathname;
+          var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectTo });
+          if(r.error) throw r.error;
+          if(err){ err.style.display='block'; err.style.color='#14524a'; err.textContent='Password reset email sent. Check your inbox.'; }
+        }catch(e){
+          if(err){ err.style.display='block'; err.style.color=''; err.textContent=(e && e.message) || 'Could not send reset email.'; }
+        }finally{
+          forgot.disabled = false;
+        }
+      });
+    }
+    // loading shimmer on login button while auth runs
+    var btn = document.getElementById('loginBtn');
+    if(btn && !btn.dataset.craftWired){
+      btn.dataset.craftWired = '1';
+      var label = btn.querySelector('.login-btn-label');
+      var observer = new MutationObserver(function(){
+        if(btn.disabled) btn.classList.add('is-loading');
+        else btn.classList.remove('is-loading');
+      });
+      observer.observe(btn, { attributes:true, attributeFilter:['disabled'] });
+    }
+  });
+})();
+</script>
+
+</body></html>');
         win.document.close();
       } else if(kind === 'pdf' || String(dataUrl).startsWith('data:application/pdf')){
         win.location.href = dataUrl;
