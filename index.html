@@ -13323,7 +13323,7 @@ document.getElementById('saveBtn').addEventListener('click', async ()=>{
 const teamModalBackdrop = document.getElementById('teamModalBackdrop');
 let editingTeamOriginalName = null;
 
-const STAFF_POSITIONS = ['DR','Medtech','Radtech','Phlebo','Encoder','Driver','Receiving'];
+const STAFF_POSITIONS = ['DR','Medtech','Radtech','Phlebo','YAKAP','Driver','Receiving','Pharmacy'];
 function staffEntryToObj(s){
   if(typeof s === 'string') return { name:s, position:'' };
   if(s && typeof s === 'object') return { name:s.name||'', position:s.position||'' };
