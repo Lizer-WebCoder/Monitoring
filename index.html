@@ -9290,6 +9290,459 @@ body.dark header .stat.stat-warn .lbl{
 .team-group table td.col-claim-hide{ display: none !important; }
 
 </style>
+
+<style id="dr-care-ux-2026">
+/* ========== DR CARE UX Upgrade (light emerald workspace) ========== */
+:root{
+  --ux-emerald:#0f4c44;
+  --ux-teal:#14524a;
+  --ux-teal-mid:#1a7a6d;
+  --ux-mint:#e8f5f1;
+  --ux-mint-2:#d7efe8;
+  --ux-ink:#12312b;
+  --ux-muted:#5a726b;
+  --ux-line:#d5e5df;
+  --ux-warn:#b45309;
+  --ux-warn-bg:#fff7ed;
+  --ux-danger:#b91c1c;
+}
+
+/* --- Login: softer cube field, grounded card --- */
+#loginOverlay{
+  background: linear-gradient(160deg, #0a2f2a 0%, #0f3d36 45%, #12312b 100%) !important;
+}
+#loginOverlay .login-bg,
+#loginOverlay .iso-base,
+#loginOverlay .iso-grid{
+  opacity: 0.42 !important;
+}
+#loginOverlay .iso-breathe{ opacity: 0.55 !important; }
+#loginOverlay .login-orb{ opacity: 0.35 !important; filter: blur(48px) !important; }
+
+.login-card{
+  background: #ffffff !important;
+  border: 1px solid rgba(255,255,255,0.55) !important;
+  box-shadow:
+    0 8px 24px rgba(0,0,0,0.18),
+    0 28px 64px rgba(0,0,0,0.22),
+    0 0 0 1px rgba(15,76,68,0.06) !important;
+  padding: 28px 26px 24px !important;
+  border-radius: 16px !important;
+  max-width: 380px !important;
+}
+.login-brand-mark{
+  width: 46px !important; height: 46px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255,255,255,0.25) !important;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.2) inset,
+    0 8px 18px rgba(15,76,68,0.35) !important;
+  margin-bottom: 12px !important;
+}
+.login-card h1{ font-size: 18px !important; margin: 0 0 2px !important; letter-spacing: -0.02em !important; }
+.login-card p{ margin: 0 0 14px !important; font-size: 12.5px !important; color: #5a726b !important; }
+.login-card label{
+  margin: 10px 0 5px !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.05em !important;
+  color: #3d5c54 !important;
+}
+.login-card input{
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid #d5e5df !important;
+}
+.login-card input:focus{
+  border-color: #1a7a6d !important;
+  box-shadow: 0 0 0 3px rgba(26,122,109,0.16) !important;
+}
+.login-card button#loginBtn,
+.login-card > button#loginBtn{
+  margin-top: 14px !important;
+  border-radius: 10px !important;
+  padding: 12px 14px !important;
+  background: linear-gradient(180deg, #1a7a6d 0%, #14524a 100%) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(20,82,74,0.28) !important;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease !important;
+}
+.login-card button#loginBtn:hover{
+  filter: brightness(1.06) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 16px rgba(20,82,74,0.34) !important;
+  background: linear-gradient(180deg, #1f8a7b 0%, #14524a 100%) !important;
+  color: #fff !important;
+}
+.login-card button#loginBtn:active{ transform: translateY(0) !important; }
+
+/* Chat on login: quieter, doesn't fight the card */
+body:not(.app-ready) #teamChatFab,
+#loginOverlay ~ #teamChatFab,
+body.login-open #teamChatFab{
+  opacity: 0.88;
+  width: 48px !important; height: 48px !important;
+  bottom: 14px !important; right: 14px !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.28) !important;
+}
+
+/* --- Header compact --- */
+header{
+  padding: 10px 16px 12px !important;
+}
+header .header-row{
+  align-items: flex-start !important;
+  gap: 12px 18px !important;
+}
+.brand-eyebrow{
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  opacity: 0.85 !important;
+  margin-bottom: 2px !important;
+}
+.brand-title{
+  font-size: 22px !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  flex-wrap: wrap !important;
+}
+.brand-title .tag{
+  font-size: 11px !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,0.14) !important;
+  color: #e8f5f1 !important;
+  -webkit-text-fill-color: #e8f5f1 !important;
+  border: 1px solid rgba(255,255,255,0.18) !important;
+  font-weight: 650 !important;
+}
+.army-badge{
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,0.10) !important;
+  border: 1px solid rgba(255,255,255,0.16) !important;
+  color: #c7dcd5 !important;
+  -webkit-text-fill-color: #c7dcd5 !important;
+  cursor: help;
+}
+.sync-row{
+  margin-top: 6px !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.sync-pill{
+  font-size: 11px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(0,0,0,0.2) !important;
+  border: 1px solid rgba(255,255,255,0.14) !important;
+  color: #e8f5f1 !important;
+}
+.who-row{
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 12px !important;
+  color: #d7efe8 !important;
+}
+.who-row button,
+#accountBtn, #logoutBtn{
+  background: rgba(255,255,255,0.12) !important;
+  border: 1px solid rgba(255,255,255,0.22) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.who-row button:hover,
+#accountBtn:hover, #logoutBtn:hover{
+  background: rgba(255,255,255,0.2) !important;
+  color: #fff !important;
+}
+
+/* KPI strip */
+.stat-strip{ gap: 8px !important; }
+.stat{
+  min-width: 78px !important;
+  padding: 7px 11px !important;
+  border-radius: 10px !important;
+  background: rgba(255,255,255,0.09) !important;
+  border: 1px solid rgba(255,255,255,0.14) !important;
+  backdrop-filter: blur(6px);
+}
+.stat .num{
+  font-size: 18px !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.stat .lbl{
+  font-size: 9.5px !important;
+  color: #c7dcd5 !important;
+  margin-top: 2px !important;
+}
+.stat.stat-quiet{
+  opacity: 0.45 !important;
+  background: rgba(255,255,255,0.05) !important;
+  border-color: rgba(255,255,255,0.08) !important;
+}
+.stat.stat-quiet .num,
+.stat.stat-quiet .lbl{
+  color: #a8c4bb !important;
+  -webkit-text-fill-color: #a8c4bb !important;
+}
+.stat.stat-warn{
+  opacity: 1 !important;
+  background: rgba(245, 158, 11, 0.22) !important;
+  border-color: rgba(251, 191, 36, 0.55) !important;
+}
+.stat.stat-warn .num,
+.stat.stat-warn .lbl{
+  color: #fde68a !important;
+  -webkit-text-fill-color: #fde68a !important;
+}
+
+/* --- Buttons: force readable contrast everywhere --- */
+.btn{
+  border-radius: 9px !important;
+  font-weight: 650 !important;
+}
+.btn-primary,
+button.btn.btn-primary,
+#addTeamBtn.btn-primary,
+#addTeamBtn{
+  background: linear-gradient(180deg, #1a7a6d 0%, #14524a 100%) !important;
+  border: 1px solid #0f4c44 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(15,76,68,0.22) !important;
+}
+.btn-primary:hover,
+#addTeamBtn:hover{
+  background: linear-gradient(180deg, #1f8a7b 0%, #166057 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  filter: brightness(1.04);
+}
+.toolbar .btn:not(.btn-primary):not(.btn-ghost){
+  background: #ffffff !important;
+  border: 1px solid var(--ux-line) !important;
+  color: var(--ux-ink) !important;
+  -webkit-text-fill-color: var(--ux-ink) !important;
+}
+.toolbar .btn:not(.btn-primary):not(.btn-ghost):hover{
+  background: var(--ux-mint) !important;
+  border-color: #b7d5cb !important;
+  color: var(--ux-emerald) !important;
+}
+.toolbar .btn-ghost,
+.toolbar .btn.btn-ghost{
+  background: transparent !important;
+  border: 1px solid var(--ux-line) !important;
+  color: var(--ux-teal) !important;
+  -webkit-text-fill-color: var(--ux-teal) !important;
+}
+.toolbar .btn-ghost:hover{
+  background: var(--ux-mint) !important;
+}
+
+/* --- Toolbar: denser 2-row command bar --- */
+.toolbar{
+  gap: 8px !important;
+  padding: 8px 12px 10px !important;
+  margin-top: 8px !important;
+}
+.toolbar-row{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.toolbar-nav{
+  padding-bottom: 2px !important;
+}
+.toolbar-filters{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  background: #fff !important;
+  border: 1px solid var(--ux-line) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(15,76,68,0.04) !important;
+}
+.toolbar-actions{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  margin-top: 2px !important;
+}
+/* Merge visual weight: actions sit as continuation of filters on wide screens */
+@media (min-width: 1100px){
+  .toolbar-actions{
+    margin-left: 0 !important;
+  }
+}
+#search{
+  flex: 1 1 240px !important;
+  min-width: 200px !important;
+  max-width: 360px !important;
+  border-radius: 9px !important;
+}
+#syncBtn,
+button#syncBtn{
+  background: var(--ux-mint) !important;
+  border: 1px solid #b7d5cb !important;
+  color: var(--ux-emerald) !important;
+  -webkit-text-fill-color: var(--ux-emerald) !important;
+  font-weight: 700 !important;
+}
+#syncBtn:hover{
+  background: var(--ux-mint-2) !important;
+}
+
+/* --- Site / mission cards --- */
+.team-group{
+  border-radius: 14px !important;
+  border: 1px solid var(--ux-line) !important;
+  box-shadow: 0 2px 10px rgba(15,76,68,0.05) !important;
+  overflow: hidden;
+}
+.team-head{
+  padding: 12px 14px 10px !important;
+  gap: 8px !important;
+}
+.team-head .team-title,
+.team-head .team-name,
+.team-group .team-name{
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--ux-ink) !important;
+}
+.team-head .badge,
+.team-group .type-badge,
+.team-head .team-type{
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  background: var(--ux-mint) !important;
+  color: var(--ux-emerald) !important;
+  border: 1px solid #b7d5cb !important;
+}
+.team-head .team-date,
+.team-group .executed-date,
+.team-meta .date-executed{
+  font-weight: 700 !important;
+  color: var(--ux-teal) !important;
+  font-size: 12px !important;
+}
+.team-head .team-meta,
+.team-group .team-submeta{
+  font-size: 11.5px !important;
+  color: var(--ux-muted) !important;
+  opacity: 0.95;
+}
+.team-head-bottom{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+  width: 100% !important;
+}
+.team-local-search{
+  flex: 1 1 220px !important;
+  min-width: 180px !important;
+  max-width: 100% !important;
+}
+.team-search-input{
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--ux-line) !important;
+  padding: 8px 10px !important;
+  font-size: 12.5px !important;
+  background: #fff !important;
+}
+.handoff-box{
+  flex: 1 1 200px !important;
+  min-width: 160px !important;
+}
+.handoff-box input{
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--ux-line) !important;
+  padding: 8px 10px !important;
+  font-size: 12.5px !important;
+}
+.team-head-bottom label,
+.team-status-checks{
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  font-size: 11.5px !important;
+  color: var(--ux-ink) !important;
+  white-space: nowrap;
+}
+
+/* Shortcut pill vs CHAT — no collision */
+#shortcutHint,
+.shortcut-hint,
+#legend #shortcutHint{
+  position: fixed !important;
+  left: 12px !important;
+  right: auto !important;
+  bottom: 14px !important;
+  z-index: 10040 !important;
+  max-width: min(420px, calc(100vw - 90px)) !important;
+  background: rgba(18, 49, 43, 0.92) !important;
+  color: #e8f5f1 !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  border-radius: 999px !important;
+  padding: 7px 12px !important;
+  font-size: 11px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18) !important;
+  pointer-events: none;
+}
+#teamChatFab{
+  bottom: 16px !important;
+  right: 16px !important;
+  z-index: 10050 !important;
+}
+#teamChatPanel{
+  bottom: 84px !important;
+  right: 16px !important;
+}
+
+/* Light mode workspace baseline */
+body:not(.dark){
+  background: #f3f7f5 !important;
+}
+body:not(.dark) .app-shell,
+body:not(.dark) main{
+  background: transparent !important;
+}
+
+@media (max-width: 720px){
+  .brand-title{ font-size: 18px !important; }
+  .stat{ min-width: 70px !important; padding: 6px 8px !important; }
+  .stat .num{ font-size: 16px !important; }
+  #shortcutHint{ display: none !important; }
+}
+</style>
+
 </head>
 <body>
 
@@ -9376,8 +9829,9 @@ body.dark header .stat.stat-warn .lbl{
           </svg>
         </span>
         DR CARE <span class="tag">Patient Tracker</span>
+        <span class="army-badge" title="Built and maintained by one developer — thanks for your patience">one-man army</span>
       </h1>
-      <input class="org-input" id="orgName" placeholder="Organization / mission name (click to edit)">
+      <input class="org-input" id="orgName" placeholder="Organization / mission name (click to edit)" style="display:none" aria-hidden="true">
       <div class="sync-row">
         <div class="sync-pill" id="syncPill">Connecting…</div>
         <div class="who-row"><span id="whoAmI"></span><button type="button" id="accountBtn" title="Account settings">Account</button><button id="logoutBtn">Sign out</button></div>
@@ -11720,11 +12174,16 @@ function renderStats(){
     ["Unsynced", unsyncedCount, unsyncedCount > 0 ? 'stat-warn' : '', unsyncedCount > 0 ? unsyncedCount + ' change(s) waiting to upload' : 'All changes synced'],
   ];
   if(!statStrip) return;
-  statStrip.innerHTML = stats.map(([lbl,num,extra,tip])=>
-    `<div class="stat ${extra||''}" title="${String(tip||lbl).replace(/"/g,'&quot;')}">
-      <div class="num">${num}</div>
+  statStrip.innerHTML = stats.map(([lbl,num,extra,tip])=>{
+    const n = Number(num)||0;
+    let cls = extra || '';
+    if(n === 0 && !cls) cls = 'stat-quiet';
+    if(n > 0 && (lbl === 'Duplicates' || lbl === 'Unsynced')) cls = 'stat-warn';
+    return `<div class="stat ${cls}" title="${String(tip||lbl).replace(/"/g,'&quot;')}">
+      <div class="num">${n}</div>
       <div class="lbl">${lbl}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function renderLegend(){
@@ -17360,6 +17819,55 @@ document.getElementById('pdfReportBtn')?.addEventListener('click', ()=>{
     .hero { flex-direction: column; }
     .hero-meta { text-align: left; }
   }
+
+/* Site card hierarchy (actual markup classes) */
+.team-title-block h2{
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+  color: #12312b !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.team-title-block .type-badge,
+.type-badge{
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  background: #e8f5f1 !important;
+  color: #0f4c44 !important;
+  border: 1px solid #b7d5cb !important;
+  vertical-align: middle;
+}
+.team-title-block .executed,
+.team-title-block .team-executed,
+.team-meta-line,
+.team-head-top .meta{
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  color: #14524a !important;
+}
+.team-head .team-stats,
+.team-head .meta-chips,
+.team-sub{
+  font-size: 11.5px !important;
+  color: #5a726b !important;
+  font-weight: 500 !important;
+}
+.team-head-top{
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+.team-title-block{ flex: 1 !important; min-width: 0 !important; }
+
 </style>
 </head>
 <body>
@@ -18693,8 +19201,8 @@ setTimeout(()=>{
   if(leg && !document.getElementById('shortcutHint')){
     const s = document.createElement('span');
     s.id = 'shortcutHint';
-    s.innerHTML = `<b>Shortcuts:</b> <kbd>/</kbd> search · <kbd>N</kbd> new patient · <kbd>D</kbd> dashboard · <kbd>Esc</kbd> close · double-click row = quick view`;
-    leg.appendChild(s);
+    s.innerHTML = `<b>Shortcuts:</b> <kbd>/</kbd> search · <kbd>N</kbd> new patient · <kbd>D</kbd> dashboard · <kbd>Esc</kbd> close`;
+    document.body.appendChild(s);
   }
   updatePhotoQueueBadge();
 }, 800);
