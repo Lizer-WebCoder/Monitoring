@@ -19336,7 +19336,7 @@ function showSwUpdateToast(reg){
   <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#0b3630,#14524a);color:#f2ede0;flex:none;">
     <div style="flex:1;min-width:0;">
       <b style="display:block;font-size:14px;">Team Chat</b>
-      <small style="display:block;font-size:11px;opacity:0.85;">Live updates · edit · unsend · files</small>
+      <small id="teamChatStatus" style="display:block;font-size:11px;opacity:0.85;">Connecting…</small>
     </div>
     <button type="button" id="teamChatRefresh" style="background:transparent;border:1px solid rgba(255,255,255,0.2);color:#c7dcd5;border-radius:8px;font-size:11px;padding:4px 8px;cursor:pointer;">Refresh</button>
     <button type="button" id="teamChatClose" aria-label="Close" style="background:transparent;border:none;color:#c7dcd5;font-size:22px;cursor:pointer;line-height:1;padding:4px 8px;">×</button>
@@ -19349,7 +19349,7 @@ function showSwUpdateToast(reg){
       <div id="teamChatAttachPrev" style="display:none;padding:6px 10px;font-size:11px;color:#8fb3a8;border-top:1px solid #2a403b;background:#12221f;"></div>
       <div id="teamChatEditBar" style="display:none;padding:6px 10px;font-size:11px;color:#fbbf24;border-top:1px solid #2a403b;background:#1a2e2a;">
         <span style="display:flex;align-items:center;gap:8px;">
-          <span id="teamChatEditLabel" style="flex:1;">Editing message…</span>
+          <span style="flex:1;">Editing message…</span>
           <button type="button" id="teamChatEditCancel" style="border:none;background:transparent;color:#c7dcd5;cursor:pointer;font-size:11px;">Cancel</button>
         </span>
       </div>
@@ -19368,77 +19368,116 @@ function showSwUpdateToast(reg){
   if (window.__teamChatBooted) return;
   window.__teamChatBooted = true;
 
-  // Free-tier safe timers
-  var POLL_OPEN_MS = 8000;   // while chat open
-  var POLL_BG_MS = 60000;    // badge only while closed
+  var FALLBACK_POLL_MS = 12000;
+  var BG_BADGE_MS = 60000;
   var MSG_LIMIT = 60;
   var CHAT_BUCKET = 'chat';
-  var openTimer = null;
+  var fallbackTimer = null;
   var bgTimer = null;
   var selectedUserId = null;
   var pendingFile = null;
   var editingId = null;
   var staffCache = [];
-  var unreadByUser = {}; // userId -> count
-  var lastMsgSig = '';   // detect new messages without full redraw flicker when possible
-  var loadBusy = false;
+  var unreadByUser = {};
+  var rtChannel = null;
+  var myUidCache = null;
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function setStatus(txt){ var el=$('teamChatStatus'); if(el) el.textContent = txt; }
+  function panelOpen(){ var p=$('teamChatPanel'); return !!(p && p.style.display==='flex'); }
 
   async function authUid(){
+    if(myUidCache) return myUidCache;
     try{
       var r = await sb.auth.getUser();
-      if(r && r.data && r.data.user) return r.data.user.id;
+      if(r && r.data && r.data.user){ myUidCache = r.data.user.id; return myUidCache; }
     }catch(e){}
-    try{ if(typeof currentUser !== 'undefined' && currentUser && currentUser.id) return currentUser.id; }catch(e){}
+    try{ if(typeof currentUser!=='undefined' && currentUser && currentUser.id){ myUidCache=currentUser.id; return myUidCache; } }catch(e){}
     return null;
   }
-  function canChat(){ return typeof sb !== 'undefined' && !!sb; }
-  function panelOpen(){
-    var p = $('teamChatPanel');
-    return !!(p && p.style.display === 'flex');
-  }
+  function canChat(){ return typeof sb!=='undefined' && !!sb; }
 
   function setFabBadge(n){
-    var b = $('teamChatBadge');
-    if(!b) return;
-    n = n|0;
-    if(n > 0){
-      b.style.display = 'flex';
-      b.textContent = n > 99 ? '99+' : String(n);
-    } else {
-      b.style.display = 'none';
-      b.textContent = '';
+    var b=$('teamChatBadge'); if(!b) return;
+    n=n|0;
+    if(n>0){ b.style.display='flex'; b.textContent=n>99?'99+':String(n); }
+    else { b.style.display='none'; b.textContent=''; }
+  }
+
+  function stopFallback(){ if(fallbackTimer){ clearInterval(fallbackTimer); fallbackTimer=null; } }
+  function stopBg(){ if(bgTimer){ clearInterval(bgTimer); bgTimer=null; } }
+
+  function startFallback(){
+    stopFallback();
+    // Safety net only — realtime is primary
+    fallbackTimer = setInterval(function(){
+      if(!panelOpen()){ stopFallback(); return; }
+      softRefresh();
+    }, FALLBACK_POLL_MS);
+  }
+  function startBg(){
+    stopBg();
+    bgTimer = setInterval(function(){
+      if(panelOpen()) return;
+      refreshUnreadCounts();
+    }, BG_BADGE_MS);
+  }
+
+  async function softRefresh(){
+    await refreshUnreadCounts();
+    if(selectedUserId) await loadThread(selectedUserId, true);
+  }
+
+  // ---- Realtime (instant messages, no tight loop) ----
+  async function bindRealtime(){
+    if(!canChat()) return;
+    var myId = await authUid();
+    if(!myId) return;
+    unbindRealtime();
+    try{
+      rtChannel = sb.channel('team-chat-'+myId)
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'staff_messages',
+          filter: 'recipient_id=eq.'+myId
+        }, function(){
+          // Incoming to me
+          onRealtimeEvent();
+        })
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'staff_messages',
+          filter: 'sender_id=eq.'+myId
+        }, function(){
+          // My own send/edit/unsend echoed
+          onRealtimeEvent();
+        })
+        .subscribe(function(status){
+          if(status === 'SUBSCRIBED') setStatus('Live · edit · unsend · files');
+          else if(status === 'CHANNEL_ERROR') setStatus('Live offline — using refresh');
+          else if(status === 'TIMED_OUT') setStatus('Reconnecting…');
+          else setStatus(String(status||'Connecting…'));
+        });
+    }catch(e){
+      console.warn('realtime', e);
+      setStatus('Live offline — using refresh');
     }
   }
-
-  function stopOpenPoll(){ if(openTimer){ clearInterval(openTimer); openTimer = null; } }
-  function stopBgPoll(){ if(bgTimer){ clearInterval(bgTimer); bgTimer = null; } }
-
-  function startOpenPoll(){
-    stopOpenPoll();
-    stopBgPoll();
-    openTimer = setInterval(function(){
-      if(!panelOpen()){ stopOpenPoll(); startBgPoll(); return; }
-      tickOpen();
-    }, POLL_OPEN_MS);
+  function unbindRealtime(){
+    if(rtChannel){
+      try{ sb.removeChannel(rtChannel); }catch(e){}
+      rtChannel = null;
+    }
   }
-  function startBgPoll(){
-    stopBgPoll();
-    // Only unread badge — 60s, free-tier friendly
-    bgTimer = setInterval(function(){
-      if(panelOpen()){ stopBgPoll(); return; }
-      refreshUnreadCounts();
-    }, POLL_BG_MS);
-  }
-
-  async function tickOpen(){
-    try{
-      await refreshUnreadCounts();
-      if(selectedUserId) await loadThread(selectedUserId, true);
-      renderUsers(staffCache);
-    }catch(e){}
+  var rtDebounce = null;
+  function onRealtimeEvent(){
+    clearTimeout(rtDebounce);
+    rtDebounce = setTimeout(function(){
+      softRefresh();
+    }, 200);
   }
 
   async function listStaff(){
@@ -19446,382 +19485,285 @@ function showSwUpdateToast(reg){
     if(!myId) return [];
     try{
       var rows = [];
-      if(typeof loadAllProfiles === 'function') rows = await loadAllProfiles();
+      if(typeof loadAllProfiles==='function') rows = await loadAllProfiles();
       else {
         var r = await sb.from('profiles').select('id, email, full_name, role, approved, last_seen').limit(100);
-        rows = r.data || [];
+        rows = r.data||[];
       }
-      staffCache = (rows || []).filter(function(p){
-        return p && p.id && p.id !== myId && (p.approved || p.role === 'admin');
+      staffCache = (rows||[]).filter(function(p){
+        return p && p.id && p.id!==myId && (p.approved || p.role==='admin');
       }).sort(function(a,b){
-        var ua = unreadByUser[a.id]|0, ub = unreadByUser[b.id]|0;
-        if(ub !== ua) return ub - ua;
+        var ua=unreadByUser[a.id]|0, ub=unreadByUser[b.id]|0;
+        if(ub!==ua) return ub-ua;
         return String(a.full_name||a.email||'').localeCompare(String(b.full_name||b.email||''));
       });
       return staffCache;
-    }catch(e){ console.warn(e); return []; }
+    }catch(e){ return []; }
   }
 
   function renderUsers(users){
-    var box = $('teamChatUsers');
-    if(!box) return;
+    var box=$('teamChatUsers'); if(!box) return;
     if(!users.length){
-      box.innerHTML = '<div style="padding:12px;font-size:12px;color:#8fb3a8;">No other staff found.</div>';
+      box.innerHTML='<div style="padding:12px;font-size:12px;color:#8fb3a8;">No other staff found.</div>';
       return;
     }
     box.innerHTML = users.map(function(u){
-      var n = unreadByUser[u.id]|0;
-      var active = u.id === selectedUserId ? 'background:#1a2e2a;' : '';
-      var badge = n > 0
-        ? '<span style="margin-left:auto;background:#e74c3c;color:#fff;border-radius:9px;font-size:10px;font-weight:700;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;">'+(n>99?'99+':n)+'</span>'
-        : '';
+      var n=unreadByUser[u.id]|0;
+      var active=u.id===selectedUserId?'background:#1a2e2a;':'';
+      var badge=n>0?'<span style="margin-left:auto;background:#e74c3c;color:#fff;border-radius:9px;font-size:10px;font-weight:700;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;">'+(n>99?'99+':n)+'</span>':'';
       return '<button type="button" data-uid="'+esc(u.id)+'" style="display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:10px 8px;border:none;border-bottom:1px solid #2a403b;cursor:pointer;background:transparent;color:#e8f0ed;font-family:inherit;'+active+'">'
-        +'<div style="min-width:0;flex:1;">'
-        +'<div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(u.full_name||u.email||'User')+'</div>'
-        +'<div style="font-size:10px;color:#8fb3a8;">'+esc(u.role||'')+'</div></div>'
-        + badge
-        +'</button>';
+        +'<div style="min-width:0;flex:1;"><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(u.full_name||u.email||'User')+'</div>'
+        +'<div style="font-size:10px;color:#8fb3a8;">'+esc(u.role||'')+'</div></div>'+badge+'</button>';
     }).join('');
     box.querySelectorAll('[data-uid]').forEach(function(btn){
-      btn.addEventListener('click', function(){
+      btn.onclick = function(){
         selectedUserId = btn.getAttribute('data-uid');
         clearEditMode();
         renderUsers(users);
-        var u = users.filter(function(x){ return x.id === selectedUserId; })[0];
-        $('teamChatThreadHead').textContent = (u && (u.full_name || u.email)) || 'Chat';
-        lastMsgSig = '';
+        var u = users.filter(function(x){ return x.id===selectedUserId; })[0];
+        $('teamChatThreadHead').textContent = (u && (u.full_name||u.email)) || 'Chat';
         loadThread(selectedUserId, false);
-      });
+      };
     });
   }
 
   function clearEditMode(){
-    editingId = null;
-    var bar = $('teamChatEditBar');
-    if(bar) bar.style.display = 'none';
-    var send = $('teamChatSend');
-    if(send) send.textContent = 'Send';
+    editingId=null;
+    var bar=$('teamChatEditBar'); if(bar) bar.style.display='none';
+    var send=$('teamChatSend'); if(send) send.textContent='Send';
   }
-
   function startEdit(id, text){
-    editingId = id;
-    var input = $('teamChatInput');
-    if(input){ input.value = text || ''; input.focus(); }
-    var bar = $('teamChatEditBar');
-    if(bar) bar.style.display = 'block';
-    var send = $('teamChatSend');
-    if(send) send.textContent = 'Save';
+    editingId=id;
+    var input=$('teamChatInput'); if(input){ input.value=text||''; input.focus(); }
+    var bar=$('teamChatEditBar'); if(bar) bar.style.display='block';
+    var send=$('teamChatSend'); if(send) send.textContent='Save';
   }
-
   function fmtTime(iso){
     try{ return new Date(iso).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
     catch(e){ return ''; }
   }
-
   function bubble(m, mine){
     if(m.deleted_at){
       return '<div style="max-width:90%;align-self:'+(mine?'flex-end':'flex-start')+';padding:8px 10px;border-radius:12px;font-size:12px;font-style:italic;color:#8fb3a8;border:1px dashed #2a403b;">Message unsent</div>';
     }
-    var align = mine
-      ? 'align-self:flex-end;background:#14524a;border-color:#1a6b5c;'
-      : 'align-self:flex-start;background:#1a2e2a;border-color:#2a403b;';
-    var body = esc(m.body || '');
+    var align = mine ? 'align-self:flex-end;background:#14524a;border-color:#1a6b5c;' : 'align-self:flex-start;background:#1a2e2a;border-color:#2a403b;';
+    var body = esc(m.body||'');
     var edited = m.edited_at ? ' <span style="opacity:0.7;">(edited)</span>' : '';
-    var att = '';
-    if(m.attachment_path){
-      att = '<div style="margin-top:6px;"><button type="button" data-att="'+esc(m.attachment_path)+'" style="font-size:11px;background:#0d1816;border:1px solid #2a403b;color:#2dd4bf;border-radius:8px;padding:4px 8px;cursor:pointer;">📎 '+esc(m.attachment_name||'Attachment')+'</button></div>';
-    }
-    var actions = '';
-    if(mine){
-      actions = '<div style="margin-top:4px;display:flex;gap:8px;justify-content:flex-end;">'
+    var att = m.attachment_path
+      ? '<div style="margin-top:6px;"><button type="button" data-att="'+esc(m.attachment_path)+'" style="font-size:11px;background:#0d1816;border:1px solid #2a403b;color:#2dd4bf;border-radius:8px;padding:4px 8px;cursor:pointer;">📎 '+esc(m.attachment_name||'Attachment')+'</button></div>'
+      : '';
+    var actions = mine
+      ? '<div style="margin-top:4px;display:flex;gap:8px;justify-content:flex-end;">'
         +'<button type="button" data-edit="'+esc(m.id)+'" style="background:none;border:none;color:#a7f3d0;font-size:10px;cursor:pointer;padding:0;">Edit</button>'
-        +'<button type="button" data-unsend="'+esc(m.id)+'" style="background:none;border:none;color:#fca5a5;font-size:10px;cursor:pointer;padding:0;">Unsend</button>'
-        +'</div>';
-    }
+        +'<button type="button" data-unsend="'+esc(m.id)+'" style="background:none;border:none;color:#fca5a5;font-size:10px;cursor:pointer;padding:0;">Unsend</button></div>'
+      : '';
     return '<div data-mid="'+esc(m.id)+'" style="max-width:92%;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.4;border:1px solid;'+align+'">'
-      + (body ? '<div class="tc-body" style="white-space:pre-wrap;word-break:break-word;">'+body+edited+'</div>' : '')
-      + att
-      + '<div style="font-size:10px;opacity:0.7;margin-top:4px;">'+esc(fmtTime(m.created_at))+'</div>'
-      + actions + '</div>';
+      +(body?'<div class="tc-body" style="white-space:pre-wrap;word-break:break-word;">'+body+edited+'</div>':'')
+      +att+'<div style="font-size:10px;opacity:0.7;margin-top:4px;">'+esc(fmtTime(m.created_at))+'</div>'+actions+'</div>';
   }
-
   function wireMsgActions(box){
     if(!box) return;
     box.querySelectorAll('[data-att]').forEach(function(btn){
-      btn.onclick = function(){ openAttachment(btn.getAttribute('data-att')); };
+      btn.onclick=function(){ openAttachment(btn.getAttribute('data-att')); };
     });
     box.querySelectorAll('[data-edit]').forEach(function(btn){
-      btn.onclick = function(){
-        var id = btn.getAttribute('data-edit');
-        var root = box.querySelector('[data-mid="'+id+'"]');
-        var text = '';
-        if(root){
-          var d = root.querySelector('.tc-body');
-          text = d ? d.textContent.replace(/\s*\(edited\)\s*$/,'').trim() : '';
-        }
+      btn.onclick=function(){
+        var id=btn.getAttribute('data-edit');
+        var root=box.querySelector('[data-mid="'+id+'"]');
+        var text='';
+        if(root){ var d=root.querySelector('.tc-body'); text=d?d.textContent.replace(/\s*\(edited\)\s*$/,'').trim():''; }
         startEdit(id, text);
       };
     });
     box.querySelectorAll('[data-unsend]').forEach(function(btn){
-      btn.onclick = function(){ unsendMessage(btn.getAttribute('data-unsend')); };
+      btn.onclick=function(){ unsendMessage(btn.getAttribute('data-unsend')); };
     });
   }
 
   async function loadThread(otherId, silent){
-    if(!canChat() || !otherId || loadBusy) return;
-    var myId = await authUid();
-    if(!myId) return;
-    loadBusy = true;
-    var box = $('teamChatMsgs');
-    if(!silent && box) box.innerHTML = '<div style="font-size:12px;color:#8fb3a8;">Loading…</div>';
+    if(!canChat()||!otherId) return;
+    var myId=await authUid(); if(!myId) return;
+    var box=$('teamChatMsgs');
+    if(!silent && box) box.innerHTML='<div style="font-size:12px;color:#8fb3a8;">Loading…</div>';
     try{
-      var cols = 'id, sender_id, recipient_id, body, attachment_path, attachment_name, attachment_type, created_at, read_at, edited_at, deleted_at';
-      var a = await sb.from('staff_messages').select(cols)
-        .eq('sender_id', myId).eq('recipient_id', otherId)
-        .order('created_at', { ascending: false }).limit(MSG_LIMIT);
-      var b = await sb.from('staff_messages').select(cols)
-        .eq('sender_id', otherId).eq('recipient_id', myId)
-        .order('created_at', { ascending: false }).limit(MSG_LIMIT);
+      var cols='id, sender_id, recipient_id, body, attachment_path, attachment_name, attachment_type, created_at, read_at, edited_at, deleted_at';
+      var a=await sb.from('staff_messages').select(cols).eq('sender_id',myId).eq('recipient_id',otherId).order('created_at',{ascending:false}).limit(MSG_LIMIT);
+      var b=await sb.from('staff_messages').select(cols).eq('sender_id',otherId).eq('recipient_id',myId).order('created_at',{ascending:false}).limit(MSG_LIMIT);
       if(a.error) throw a.error;
       if(b.error) throw b.error;
-      var map = {};
-      (a.data||[]).concat(b.data||[]).forEach(function(m){ if(m && m.id) map[m.id] = m; });
-      var rows = Object.keys(map).map(function(k){ return map[k]; });
-      rows.sort(function(x,y){ return new Date(x.created_at) - new Date(y.created_at); });
-      if(rows.length > MSG_LIMIT) rows = rows.slice(rows.length - MSG_LIMIT);
-
-      var sig = rows.map(function(m){ return m.id+':'+(m.edited_at||'')+':'+(m.deleted_at||'')+':'+(m.body||''); }).join('|');
-      if(silent && sig === lastMsgSig){
-        // no change — skip redraw (keeps edit UI stable)
-      } else {
-        lastMsgSig = sig;
-        if(box){
-          if(!rows.length) box.innerHTML = '<div style="font-size:12px;color:#8fb3a8;">No messages yet. Say hello.</div>';
-          else {
-            var nearBottom = true;
-            if(silent){
-              nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
-            }
-            box.innerHTML = rows.map(function(m){ return bubble(m, m.sender_id === myId); }).join('');
-            wireMsgActions(box);
-            if(!silent || nearBottom) box.scrollTop = box.scrollHeight;
-          }
+      var map={};
+      (a.data||[]).concat(b.data||[]).forEach(function(m){ if(m&&m.id) map[m.id]=m; });
+      var rows=Object.keys(map).map(function(k){ return map[k]; });
+      rows.sort(function(x,y){ return new Date(x.created_at)-new Date(y.created_at); });
+      if(rows.length>MSG_LIMIT) rows=rows.slice(rows.length-MSG_LIMIT);
+      if(box){
+        var nearBottom = !silent || ((box.scrollHeight-box.scrollTop-box.clientHeight)<100);
+        if(!rows.length) box.innerHTML='<div style="font-size:12px;color:#8fb3a8;">No messages yet. Say hello.</div>';
+        else {
+          box.innerHTML=rows.map(function(m){ return bubble(m, m.sender_id===myId); }).join('');
+          wireMsgActions(box);
+          if(nearBottom) box.scrollTop=box.scrollHeight;
         }
       }
-
-      // mark read for this thread
-      var unreadIds = rows.filter(function(m){ return m.sender_id === otherId && !m.read_at && !m.deleted_at; }).map(function(m){ return m.id; });
+      var unreadIds=rows.filter(function(m){ return m.sender_id===otherId && !m.read_at && !m.deleted_at; }).map(function(m){ return m.id; });
       if(unreadIds.length){
         await sb.from('staff_messages').update({ read_at: new Date().toISOString() }).in('id', unreadIds);
-        unreadByUser[otherId] = 0;
+        unreadByUser[otherId]=0;
         await refreshUnreadCounts();
       }
     }catch(e){
       console.warn('loadThread', e);
-      if(box && !silent){
-        var msg = (e && e.message) ? e.message : String(e);
-        box.innerHTML = '<div style="font-size:12px;color:#e74c3c;padding:8px;">'+esc(msg)+'</div>';
-      }
-    }finally{
-      loadBusy = false;
+      if(box && !silent) box.innerHTML='<div style="font-size:12px;color:#e74c3c;padding:8px;">'+esc(e.message||e)+'</div>';
     }
   }
 
   async function refreshUnreadCounts(){
     if(!canChat()) return;
     try{
-      var myId = await authUid();
-      if(!myId) return;
-      // Only unread, non-deleted, limited rows — cheap
-      var r = await sb.from('staff_messages')
-        .select('id, sender_id')
-        .eq('recipient_id', myId)
-        .is('read_at', null)
-        .is('deleted_at', null)
-        .order('created_at', { ascending: false })
-        .limit(200);
+      var myId=await authUid(); if(!myId) return;
+      var r=await sb.from('staff_messages').select('id, sender_id')
+        .eq('recipient_id', myId).is('read_at', null).is('deleted_at', null)
+        .order('created_at',{ascending:false}).limit(200);
       if(r.error) throw r.error;
-      var map = {};
-      var total = 0;
-      (r.data || []).forEach(function(m){
+      var map={}, total=0;
+      (r.data||[]).forEach(function(m){
         if(!m.sender_id) return;
-        map[m.sender_id] = (map[m.sender_id]|0) + 1;
+        map[m.sender_id]=(map[m.sender_id]|0)+1;
         total++;
       });
-      unreadByUser = map;
+      unreadByUser=map;
       setFabBadge(total);
-      if(panelOpen()) renderUsers(staffCache.length ? staffCache : await listStaff());
-    }catch(e){ /* table may miss deleted_at briefly */ }
+      if(panelOpen()) renderUsers(staffCache.length?staffCache:await listStaff());
+    }catch(e){}
   }
 
   async function openAttachment(path){
     if(!path) return;
     try{
-      var r = await sb.storage.from(CHAT_BUCKET).createSignedUrl(path, 3600);
+      var r=await sb.storage.from(CHAT_BUCKET).createSignedUrl(path, 3600);
       if(r.error) throw r.error;
-      if(r.data && r.data.signedUrl) window.open(r.data.signedUrl, '_blank', 'noopener');
-    }catch(e){ alert('Could not open file: ' + (e.message||e)); }
+      if(r.data&&r.data.signedUrl) window.open(r.data.signedUrl,'_blank','noopener');
+    }catch(e){ alert('Could not open file: '+(e.message||e)); }
   }
 
   async function unsendMessage(id){
-    if(!id || !confirm('Unsend this message for everyone?')) return;
+    if(!id||!confirm('Unsend this message for everyone?')) return;
     try{
-      var myId = await authUid();
-      var r = await sb.from('staff_messages').update({
-        deleted_at: new Date().toISOString(),
-        body: null,
-        attachment_path: null
-      }).eq('id', id).eq('sender_id', myId);
+      var myId=await authUid();
+      var r=await sb.from('staff_messages').update({ deleted_at:new Date().toISOString(), body:null, attachment_path:null }).eq('id',id).eq('sender_id',myId);
       if(r.error) throw r.error;
-      lastMsgSig = '';
       if(selectedUserId) await loadThread(selectedUserId, false);
-    }catch(e){ alert('Unsend failed: ' + (e.message||e)); }
+    }catch(e){ alert('Unsend failed: '+(e.message||e)); }
   }
 
   async function sendOrSave(){
     if(!canChat()){ alert('Sign in first.'); return; }
-    var myId = await authUid();
-    if(!myId){ alert('Session missing. Sign out and sign in again.'); return; }
+    var myId=await authUid();
+    if(!myId){ alert('Sign out and sign in again.'); return; }
     if(!selectedUserId){ alert('Select a staff member first.'); return; }
-    var input = $('teamChatInput');
-    var text = (input && input.value || '').trim();
-    var sendBtn = $('teamChatSend');
-    if(sendBtn) sendBtn.disabled = true;
+    var input=$('teamChatInput');
+    var text=(input&&input.value||'').trim();
+    var sendBtn=$('teamChatSend');
+    if(sendBtn) sendBtn.disabled=true;
     try{
       if(editingId){
         if(!text){ alert('Message cannot be empty.'); return; }
-        var up = await sb.from('staff_messages').update({
-          body: text,
-          edited_at: new Date().toISOString()
-        }).eq('id', editingId).eq('sender_id', myId);
+        var up=await sb.from('staff_messages').update({ body:text, edited_at:new Date().toISOString() }).eq('id',editingId).eq('sender_id',myId);
         if(up.error) throw up.error;
         clearEditMode();
-        if(input) input.value = '';
-        lastMsgSig = '';
+        if(input) input.value='';
         await loadThread(selectedUserId, false);
         return;
       }
-
       if(!text && !pendingFile) return;
-
-      var attachment_path = null, attachment_name = null, attachment_type = null;
+      var attachment_path=null, attachment_name=null, attachment_type=null;
       if(pendingFile){
-        var f = pendingFile;
-        var safe = String(f.name||'file').replace(/[^\w.\-]+/g,'_').slice(0,80);
-        var path = myId + '/' + Date.now() + '_' + safe;
-        var upl = await sb.storage.from(CHAT_BUCKET).upload(path, f, { upsert:false, contentType: f.type||undefined });
+        var f=pendingFile;
+        var safe=String(f.name||'file').replace(/[^\w.\-]+/g,'_').slice(0,80);
+        var path=myId+'/'+Date.now()+'_'+safe;
+        var upl=await sb.storage.from(CHAT_BUCKET).upload(path, f, {upsert:false, contentType:f.type||undefined});
         if(upl.error) throw upl.error;
-        attachment_path = path;
-        attachment_name = f.name || safe;
-        attachment_type = f.type || null;
-        pendingFile = null;
-        var prev = $('teamChatAttachPrev');
-        if(prev){ prev.style.display='none'; prev.textContent=''; }
-        var fileEl = $('teamChatFile');
-        if(fileEl) fileEl.value = '';
+        attachment_path=path; attachment_name=f.name||safe; attachment_type=f.type||null;
+        pendingFile=null;
+        var prev=$('teamChatAttachPrev'); if(prev){ prev.style.display='none'; prev.textContent=''; }
+        var fileEl=$('teamChatFile'); if(fileEl) fileEl.value='';
       }
-
-      var payload = {
-        sender_id: myId,
-        recipient_id: selectedUserId,
-        body: text || (attachment_name ? ('(file) ' + attachment_name) : '')
-      };
-      if(attachment_path){
-        payload.attachment_path = attachment_path;
-        payload.attachment_name = attachment_name;
-        payload.attachment_type = attachment_type;
-      }
-
-      var ins = await sb.from('staff_messages').insert(payload).select().maybeSingle();
+      var payload={ sender_id:myId, recipient_id:selectedUserId, body:text||(attachment_name?('(file) '+attachment_name):'') };
+      if(attachment_path){ payload.attachment_path=attachment_path; payload.attachment_name=attachment_name; payload.attachment_type=attachment_type; }
+      var ins=await sb.from('staff_messages').insert(payload).select().maybeSingle();
       if(ins.error) throw ins.error;
-      if(input) input.value = '';
+      if(input) input.value='';
       clearEditMode();
-      lastMsgSig = '';
       await loadThread(selectedUserId, false);
     }catch(e){
-      console.warn('sendMessage', e);
-      var msg = (e && e.message) ? e.message : String(e);
-      if(/row-level security|42501/i.test(msg)){
-        alert('Blocked by Supabase security policy. Run team_chat_fix.sql, then Sign out and Sign in.');
-      } else {
-        alert('Send failed: ' + msg);
-      }
+      console.warn(e);
+      alert('Send failed: '+(e.message||e));
     }finally{
-      if(sendBtn) sendBtn.disabled = false;
+      if(sendBtn) sendBtn.disabled=false;
     }
   }
 
   async function openPanel(){
-    var panel = $('teamChatPanel');
-    if(!panel) return;
+    var panel=$('teamChatPanel'); if(!panel) return;
     if(!canChat()){ alert('Sign in to chat.'); return; }
-    var uid = await authUid();
-    if(!uid){ alert('Sign out and sign in again.'); return; }
-    panel.style.display = 'flex';
+    if(!(await authUid())){ alert('Sign out and sign in again.'); return; }
+    panel.style.display='flex';
+    setStatus('Connecting…');
+    await bindRealtime();
     await refreshUnreadCounts();
     renderUsers(await listStaff());
-    if(selectedUserId){
-      lastMsgSig = '';
-      await loadThread(selectedUserId, false);
-    }
-    startOpenPoll();
+    if(selectedUserId) await loadThread(selectedUserId, false);
+    startFallback();
+    stopBg();
   }
   function closePanel(){
-    var panel = $('teamChatPanel');
-    if(panel) panel.style.display = 'none';
-    stopOpenPoll();
+    var panel=$('teamChatPanel'); if(panel) panel.style.display='none';
+    stopFallback();
     clearEditMode();
-    startBgPoll();
+    // Keep a light realtime? unbind to save — badge uses 60s poll
+    unbindRealtime();
+    startBg();
   }
 
   function ready(fn){
-    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
   }
   ready(function(){
-    var fab = $('teamChatFab');
-    if(!fab) return;
-    fab.addEventListener('click', function(){
-      if(panelOpen()) closePanel();
-      else openPanel();
-    });
-    $('teamChatClose') && $('teamChatClose').addEventListener('click', closePanel);
-    $('teamChatRefresh') && $('teamChatRefresh').addEventListener('click', async function(){
-      lastMsgSig = '';
+    var fab=$('teamChatFab'); if(!fab) return;
+    fab.addEventListener('click', function(){ if(panelOpen()) closePanel(); else openPanel(); });
+    $('teamChatClose')&&$('teamChatClose').addEventListener('click', closePanel);
+    $('teamChatRefresh')&&$('teamChatRefresh').addEventListener('click', async function(){
       await refreshUnreadCounts();
       if(selectedUserId) await loadThread(selectedUserId, false);
       else renderUsers(await listStaff());
     });
-    $('teamChatSend') && $('teamChatSend').addEventListener('click', sendOrSave);
-    $('teamChatEditCancel') && $('teamChatEditCancel').addEventListener('click', function(){
-      clearEditMode();
-      var input = $('teamChatInput');
-      if(input) input.value = '';
+    $('teamChatSend')&&$('teamChatSend').addEventListener('click', sendOrSave);
+    $('teamChatEditCancel')&&$('teamChatEditCancel').addEventListener('click', function(){
+      clearEditMode(); var input=$('teamChatInput'); if(input) input.value='';
     });
-    $('teamChatInput') && $('teamChatInput').addEventListener('keydown', function(e){
-      if(e.key === 'Enter'){ e.preventDefault(); sendOrSave(); }
+    $('teamChatInput')&&$('teamChatInput').addEventListener('keydown', function(e){
+      if(e.key==='Enter'){ e.preventDefault(); sendOrSave(); }
     });
-    $('teamChatFile') && $('teamChatFile').addEventListener('change', function(){
-      var fileEl = $('teamChatFile');
-      pendingFile = (fileEl.files && fileEl.files[0]) || null;
-      var prev = $('teamChatAttachPrev');
+    $('teamChatFile')&&$('teamChatFile').addEventListener('change', function(){
+      var fileEl=$('teamChatFile');
+      pendingFile=(fileEl.files&&fileEl.files[0])||null;
+      var prev=$('teamChatAttachPrev');
       if(prev){
         if(pendingFile){ prev.style.display='block'; prev.textContent='Attached: '+pendingFile.name; }
         else { prev.style.display='none'; prev.textContent=''; }
       }
     });
-
-    // Initial badge after login settles + slow background poll
-    setTimeout(function(){ refreshUnreadCounts(); startBgPoll(); }, 5000);
+    setTimeout(function(){ refreshUnreadCounts(); startBg(); }, 4000);
   });
 
   document.addEventListener('visibilitychange', function(){
-    if(document.visibilityState === 'hidden'){
-      stopOpenPoll();
+    if(document.visibilityState==='hidden'){
+      stopFallback();
     } else {
       refreshUnreadCounts();
-      if(panelOpen()) startOpenPoll();
-      else startBgPoll();
+      if(panelOpen()){ bindRealtime(); startFallback(); }
+      else startBg();
     }
   });
 })();
