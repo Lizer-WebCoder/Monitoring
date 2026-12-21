@@ -3873,14 +3873,13 @@ header .hdr-iso{
     opacity: 0.38;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='95' viewBox='0 0 110 95'%3E%3Cpath d='M55 4 L102 31 L55 58 L8 31 Z' fill='%233ecf9a' fill-opacity='0.55' stroke='%2378e6c0' stroke-opacity='0.65' stroke-width='1.2'/%3E%3Cpath d='M8 31 L55 58 L55 90 L8 63 Z' fill='%231a5c4e' fill-opacity='0.75' stroke='%234db89a' stroke-opacity='0.5' stroke-width='1'/%3E%3Cpath d='M55 58 L102 31 L102 63 L55 90 Z' fill='%232a7a6a' fill-opacity='0.7' stroke='%231a6b5c' stroke-opacity='0.3' stroke-width='1'/%3E%3C/svg%3E");
     background-size: 100px 86px;
-    animation: none;
+    animation: hdrIsoDrift 28s linear infinite;
   }
 
 header .hdr-iso-2{
-    opacity: 0.22;
+    opacity: 0.28;
     background-position: 50px 43px;
-    animation-duration: 72s;
-    animation-direction: reverse;
+    animation: hdrIsoDrift 40s linear infinite reverse;
     filter: none;
   }
 
@@ -9291,6 +9290,108 @@ body.dark header .stat.stat-warn .lbl{
 
 </style>
 
+
+<style id="dr-care-header-anim">
+/* ===== Header motion upgrade ===== */
+@keyframes hdrIsoDrift{
+  0%{ background-position: 0 0; transform: translate3d(0,0,0) scale(1); }
+  50%{ background-position: 110px 95px; transform: translate3d(-2%, -1%, 0) scale(1.03); }
+  100%{ background-position: 220px 190px; transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes hdrShineSweep{
+  0%{ background-position: 140% 0; opacity: 0.15; }
+  40%{ opacity: 0.45; }
+  100%{ background-position: -40% 0; opacity: 0.15; }
+}
+@keyframes hdrGlowFloat{
+  0%, 100%{ opacity: 0.4; transform: translate(0,0) scale(1); }
+  50%{ opacity: 0.7; transform: translate(12px, -10px) scale(1.12); }
+}
+@keyframes hdrGlowFloatB{
+  0%, 100%{ opacity: 0.3; transform: translate(0,0) scale(1); }
+  50%{ opacity: 0.55; transform: translate(-16px, 8px) scale(1.15); }
+}
+@keyframes ecgDraw{
+  0%{ stroke-dashoffset: 120; opacity: 0.35; }
+  15%{ opacity: 1; }
+  55%{ stroke-dashoffset: 0; opacity: 1; }
+  70%{ opacity: 0.85; }
+  100%{ stroke-dashoffset: -20; opacity: 0.35; }
+}
+@keyframes ecgGlowPulse{
+  0%, 100%{ filter: drop-shadow(0 0 0 rgba(62,207,154,0)); }
+  40%, 55%{ filter: drop-shadow(0 0 6px rgba(62,207,154,0.85)); }
+}
+@keyframes ecgBadgeBreath{
+  0%, 100%{ box-shadow: 0 0 0 0 rgba(62,207,154,0.0), inset 0 0 0 1px rgba(255,255,255,0.12); }
+  50%{ box-shadow: 0 0 14px 2px rgba(62,207,154,0.35), inset 0 0 0 1px rgba(191,232,218,0.35); }
+}
+@keyframes pulseOrb{
+  0%, 100%{ opacity: 0.9; }
+  50%{ opacity: 1; }
+}
+
+header .hdr-iso{
+  animation: hdrIsoDrift 28s linear infinite !important;
+  opacity: 0.42 !important;
+  will-change: transform, background-position;
+}
+header .hdr-iso-2{
+  animation: hdrIsoDrift 40s linear infinite reverse !important;
+  opacity: 0.26 !important;
+  will-change: transform, background-position;
+}
+header .hdr-shine{
+  animation: hdrShineSweep 7s ease-in-out infinite !important;
+  background-size: 220% 100% !important;
+  opacity: 1 !important;
+}
+header .hdr-glow-a{
+  animation: hdrGlowFloat 6.5s ease-in-out infinite !important;
+  background: radial-gradient(circle, rgba(62,207,154,0.55) 0%, transparent 70%) !important;
+}
+header .hdr-glow-b{
+  animation: hdrGlowFloatB 8.5s ease-in-out infinite !important;
+  background: radial-gradient(circle, rgba(191,232,218,0.4) 0%, transparent 70%) !important;
+}
+
+/* ECG / lifeline */
+.pulse-badge.live{
+  width: 44px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  background: rgba(8, 40, 36, 0.35) !important;
+  animation: ecgBadgeBreath 2.4s ease-in-out infinite !important;
+  overflow: visible !important;
+}
+.pulse-badge.live svg{
+  overflow: visible !important;
+  width: 42px !important;
+  height: 22px !important;
+}
+.pulse-track{
+  stroke: rgba(191,232,218,0.28) !important;
+  stroke-width: 2 !important;
+}
+.pulse-line{
+  stroke: #5eead4 !important;
+  stroke-width: 2.6 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  stroke-dasharray: 120 !important;
+  stroke-dashoffset: 120 !important;
+  animation: ecgDraw 2.4s ease-in-out infinite !important;
+  filter: drop-shadow(0 0 4px rgba(94,234,212,0.7));
+}
+.ecg-orb{
+  fill: #5eead4 !important;
+  stroke: #ecfdf5 !important;
+  stroke-width: 1.2 !important;
+  filter: drop-shadow(0 0 5px rgba(94,234,212,0.95));
+  animation: pulseOrb 1.2s ease-in-out infinite !important;
+}
+</style>
+
 </head>
 <body>
 
@@ -9365,14 +9466,14 @@ body.dark header .stat.stat-warn .lbl{
       <div class="brand-eyebrow">Divine Rays · Patient Care Tracker</div>
       <h1 class="brand-title">
         <span class="pulse-badge live" aria-hidden="true">
-          <svg viewBox="0 0 60 24" width="40" height="20" fill="none" overflow="visible">
-            <!-- full ECG track -->
-            <path class="pulse-track" d="M0 12 H14 L18 4 L22 20 L26 8 L30 12 H60" stroke="rgba(191,232,218,0.35)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <!-- active pulse draw -->
-            <path class="pulse-line" pathLength="100" d="M0 12 H14 L18 4 L22 20 L26 8 L30 12 H60" stroke="#bfe8da" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <!-- green orb rides the ECG path -->
-            <circle class="ecg-orb" r="3.2" fill="#3ecf9a" stroke="#e8fff6" stroke-width="1">
-              <animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" path="M0 12 H14 L18 4 L22 20 L26 8 L30 12 H60"/>
+          <svg viewBox="0 0 72 28" width="48" height="24" fill="none" overflow="visible">
+            <!-- baseline track -->
+            <path class="pulse-track" d="M0 14 H16 L20 14 L23 4 L27 24 L31 10 L34 14 H72" stroke="rgba(191,232,218,0.3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- active ECG draw -->
+            <path class="pulse-line" pathLength="120" d="M0 14 H16 L20 14 L23 4 L27 24 L31 10 L34 14 H72" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- orb rides the wave -->
+            <circle class="ecg-orb" r="3.4" fill="#5eead4" stroke="#ecfdf5" stroke-width="1.2">
+              <animateMotion dur="2.4s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear" path="M0 14 H16 L20 14 L23 4 L27 24 L31 10 L34 14 H72"/>
             </circle>
           </svg>
         </span>
