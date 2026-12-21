@@ -9385,6 +9385,79 @@ header .hdr-glow-b{
 }
 </style>
 
+
+<style id="dr-care-announce">
+.announce-wrap{
+  margin-top: 8px;
+  max-width: min(420px, 72vw);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+}
+.announce-label{
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(191,232,218,0.75);
+}
+.announce-viewport{
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.22);
+  height: 28px;
+  display: flex;
+  align-items: center;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+.announce-track{
+  display: inline-flex;
+  align-items: center;
+  gap: 3rem;
+  white-space: nowrap;
+  will-change: transform;
+  animation: announceLTR 18s linear infinite;
+}
+.announce-text{
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #ecfdf5;
+  letter-spacing: 0.02em;
+  padding: 0 12px;
+}
+.announce-text::before{
+  content: "📢 ";
+}
+@keyframes announceLTR{
+  /* left → right */
+  0%{ transform: translateX(-50%); }
+  100%{ transform: translateX(0%); }
+}
+.announce-wrap:hover .announce-track{
+  animation-play-state: paused;
+}
+/* edit mode */
+.announce-edit{
+  display: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-top: 0 !important;
+  background: rgba(0,0,0,0.28) !important;
+  border: 1px solid rgba(255,255,255,0.28) !important;
+  border-radius: 8px !important;
+  border-bottom: 1px solid rgba(255,255,255,0.28) !important;
+  color: #f2ede0 !important;
+  font-size: 13px !important;
+  padding: 6px 10px !important;
+}
+.announce-wrap.is-editing .announce-viewport{ display: none; }
+.announce-wrap.is-editing .announce-edit{ display: block !important; }
+.announce-wrap.is-editing .announce-label::after{ content: " · editing"; opacity: 0.7; }
+</style>
+
 </head>
 <body>
 
@@ -9472,7 +9545,16 @@ header .hdr-glow-b{
         </span>
         DR CARE <span class="tag">Patient Tracker</span>
       </h1>
-      <input class="org-input" id="orgName" placeholder="Organization / mission name (click to edit)">
+      <div class="announce-wrap" id="announceWrap" title="Click to edit announcement">
+        <div class="announce-label">Announcement</div>
+        <div class="announce-viewport">
+          <div class="announce-track" id="announceTrack">
+            <span class="announce-text" id="announceText">DR CARE mission note</span>
+            <span class="announce-text" id="announceText2" aria-hidden="true">DR CARE mission note</span>
+          </div>
+        </div>
+        <input class="org-input announce-edit" id="orgName" placeholder="Type announcement…" autocomplete="off">
+      </div>
       <div class="sync-row">
         <div class="sync-pill" id="syncPill">Connecting…</div>
         <div class="who-row"><span id="whoAmI"></span><button type="button" id="accountBtn" title="Account settings">Account</button><button id="logoutBtn">Sign out</button></div>
@@ -12001,7 +12083,6 @@ function renderAll(){
           <div class="team-title-block">
             <h2 title="${escapeAttr(team)}">${escapeHtml(team)} <span class="type-badge ${getTeamType(team)}">${teamTypeLabel(getTeamType(team))}</span></h2>
             ${(typeof formatTeamExecuted === 'function' && formatTeamExecuted(team)) ? `<span class="executed-badge" title="Date this site / mobile was executed">${escapeHtml(formatTeamExecuted(team))}</span>` : ''}
-            <span class="photo-pct">${photoPctForTeam(team, allRows)}</span>
             <span class="count" title="${totalFiltered !== totalInTeam ? (totalInTeam + ' this month · ' + totalFiltered + ' match filters') : ''}">${totalFiltered} patient${totalFiltered===1?'':'s'}${monthVal && totalFiltered===totalInTeam ? ' this month' : (totalFiltered !== totalInTeam ? ' matching' : '')}</span>
             ${staffList.length ? `<button class="staff-toggle" type="button" data-staff-popup="${escapeAttr(team)}">${icon('users',12)} ${staffList.length} staff</button>` : ''}
           </div>
@@ -13812,7 +13893,7 @@ const orgInput = document.getElementById('orgName');
 let orgSaveTimer = null;
 orgInput.addEventListener('input', ()=>{
   clearTimeout(orgSaveTimer);
-  orgSaveTimer = setTimeout(()=> pushOrg(orgInput.value), 500);
+  orgSaveTimer = setTimeout(()=> pushOrg(orgInput.value), 1200);
 });
 
 /* ---------------- CSV export / import ---------------- */
@@ -16955,7 +17036,59 @@ function renderMcaFileCard(dataUrl, meta){
           '<style>html,body{margin:0;background:#0f172a;height:100%;display:grid;place-items:center}' +
           'img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body>' +
           '<img src="' + dataUrl + '" alt="">' +
-          '</body></html>');
+          '
+<script>
+(function(){
+  // Announcement marquee — LOCAL UI only. No polling. No extra Supabase reads.
+  // Saves still use the existing debounced orgName → pushOrg path only when the user types.
+  function ready(fn){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  function syncAnnounce(){
+    var input = document.getElementById('orgName');
+    var t1 = document.getElementById('announceText');
+    var t2 = document.getElementById('announceText2');
+    if(!input || !t1) return;
+    var val = (input.value || '').trim() || 'DR CARE announcement';
+    t1.textContent = val;
+    if(t2) t2.textContent = val;
+  }
+  function setEditing(on){
+    var wrap = document.getElementById('announceWrap');
+    var input = document.getElementById('orgName');
+    if(!wrap || !input) return;
+    wrap.classList.toggle('is-editing', !!on);
+    if(on){ try{ input.focus(); input.select(); }catch(e){} }
+    else syncAnnounce();
+  }
+  ready(function(){
+    var wrap = document.getElementById('announceWrap');
+    var input = document.getElementById('orgName');
+    if(!wrap || !input) return;
+    syncAnnounce();
+    wrap.addEventListener('click', function(){
+      if(wrap.classList.contains('is-editing')) return;
+      setEditing(true);
+    });
+    input.addEventListener('input', syncAnnounce); // local text only
+    input.addEventListener('blur', function(){ setEditing(false); });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); input.blur(); }
+      if(e.key === 'Escape'){ input.blur(); }
+    });
+    // When server pull updates the input value, refresh label once (no timer loop)
+    var last = input.value;
+    var prop = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    if(prop && prop.set){
+      Object.defineProperty(input, 'value', {
+        get: function(){ return prop.get.call(this); },
+        set: function(v){ prop.set.call(this, v); if(v !== last){ last = v; syncAnnounce(); } },
+        configurable: true
+      });
+    }
+  });
+})();
+</script>
+
+</body></html>');
         win.document.close();
       } else if(kind === 'pdf' || String(dataUrl).startsWith('data:application/pdf')){
         win.location.href = dataUrl;
