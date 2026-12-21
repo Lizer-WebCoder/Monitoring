@@ -17034,61 +17034,9 @@ function renderMcaFileCard(dataUrl, meta){
       if(kind === 'img' || String(dataUrl).startsWith('data:image')){
         win.document.write('<!DOCTYPE html><html><head><title>' + String(name).replace(/</g,'') + '</title>' +
           '<style>html,body{margin:0;background:#0f172a;height:100%;display:grid;place-items:center}' +
-          'img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body>' +
-          '<img src="' + dataUrl + '" alt="">' +
-          '
-<script>
-(function(){
-  // Announcement marquee — LOCAL UI only. No polling. No extra Supabase reads.
-  // Saves still use the existing debounced orgName → pushOrg path only when the user types.
-  function ready(fn){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
-  function syncAnnounce(){
-    var input = document.getElementById('orgName');
-    var t1 = document.getElementById('announceText');
-    var t2 = document.getElementById('announceText2');
-    if(!input || !t1) return;
-    var val = (input.value || '').trim() || 'DR CARE announcement';
-    t1.textContent = val;
-    if(t2) t2.textContent = val;
-  }
-  function setEditing(on){
-    var wrap = document.getElementById('announceWrap');
-    var input = document.getElementById('orgName');
-    if(!wrap || !input) return;
-    wrap.classList.toggle('is-editing', !!on);
-    if(on){ try{ input.focus(); input.select(); }catch(e){} }
-    else syncAnnounce();
-  }
-  ready(function(){
-    var wrap = document.getElementById('announceWrap');
-    var input = document.getElementById('orgName');
-    if(!wrap || !input) return;
-    syncAnnounce();
-    wrap.addEventListener('click', function(){
-      if(wrap.classList.contains('is-editing')) return;
-      setEditing(true);
-    });
-    input.addEventListener('input', syncAnnounce); // local text only
-    input.addEventListener('blur', function(){ setEditing(false); });
-    input.addEventListener('keydown', function(e){
-      if(e.key === 'Enter'){ e.preventDefault(); input.blur(); }
-      if(e.key === 'Escape'){ input.blur(); }
-    });
-    // When server pull updates the input value, refresh label once (no timer loop)
-    var last = input.value;
-    var prop = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-    if(prop && prop.set){
-      Object.defineProperty(input, 'value', {
-        get: function(){ return prop.get.call(this); },
-        set: function(v){ prop.set.call(this, v); if(v !== last){ last = v; syncAnnounce(); } },
-        configurable: true
-      });
-    }
-  });
-})();
-</script>
-
-</body></html>');
+          'img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body style="margin:0;background:#0f172a;">' +
+          '<img src="' + dataUrl + '" alt="" style="max-width:100%;max-height:100vh;object-fit:contain">' +
+          '</body></html>');
         win.document.close();
       } else if(kind === 'pdf' || String(dataUrl).startsWith('data:application/pdf')){
         win.location.href = dataUrl;
@@ -20025,5 +19973,46 @@ function showSwUpdateToast(reg){
   });
 })();
 </script>
+
+<script id="dr-care-announce-js">
+(function(){
+  // LOCAL UI only — no timers polling Supabase
+  function ready(fn){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  function syncAnnounce(){
+    var input = document.getElementById('orgName');
+    var t1 = document.getElementById('announceText');
+    var t2 = document.getElementById('announceText2');
+    if(!input || !t1) return;
+    var val = (input.value || '').trim() || 'DR CARE announcement';
+    t1.textContent = val;
+    if(t2) t2.textContent = val;
+  }
+  function setEditing(on){
+    var wrap = document.getElementById('announceWrap');
+    var input = document.getElementById('orgName');
+    if(!wrap || !input) return;
+    wrap.classList.toggle('is-editing', !!on);
+    if(on){ try{ input.focus(); input.select(); }catch(e){} }
+    else syncAnnounce();
+  }
+  ready(function(){
+    var wrap = document.getElementById('announceWrap');
+    var input = document.getElementById('orgName');
+    if(!wrap || !input) return;
+    syncAnnounce();
+    wrap.addEventListener('click', function(){
+      if(wrap.classList.contains('is-editing')) return;
+      setEditing(true);
+    });
+    input.addEventListener('input', syncAnnounce);
+    input.addEventListener('blur', function(){ setEditing(false); });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); input.blur(); }
+      if(e.key === 'Escape'){ input.blur(); }
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
