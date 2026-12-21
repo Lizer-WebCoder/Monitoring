@@ -16860,10 +16860,8 @@ function renderMcaFileCard(dataUrl, meta){
         win.document.write('<!DOCTYPE html><html><head><title>' + String(name).replace(/</g,'') + '</title>' +
           '<style>html,body{margin:0;background:#0f172a;height:100%;display:grid;place-items:center}' +
           'img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body>' +
-          '<img src="' + dataUrl + '" alt="">
-
-
-</body></html>');
+          '<img src="' + dataUrl + '" alt="">' +
+          '</body></html>');
         win.document.close();
       } else if(kind === 'pdf' || String(dataUrl).startsWith('data:application/pdf')){
         win.location.href = dataUrl;
