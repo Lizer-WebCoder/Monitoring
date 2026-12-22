@@ -9509,6 +9509,87 @@ header .hdr-glow-b{
     </div>
   </div>
 </div>
+
+<!-- System lock: creative 404 for non-developer users -->
+<div id="systemBrokenOverlay" class="sys-broken-overlay" hidden aria-live="assertive" role="alertdialog" aria-label="System unavailable">
+  <div class="sys-broken-bg" aria-hidden="true">
+    <div class="sys-mist"></div>
+    <div class="sys-glow sys-glow-a"></div>
+    <div class="sys-glow sys-glow-b"></div>
+    <svg class="sys-trees" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="rgba(15,60,50,0.55)" d="M0,200 L0,120 Q40,40 80,120 L100,60 Q130,20 160,100 L200,50 Q230,10 260,110 L300,70 Q320,30 350,120 L400,55 Q430,15 460,115 L500,80 Q530,40 560,130 L600,60 Q640,20 680,120 L720,70 Q750,35 780,125 L820,55 Q860,10 900,110 L940,75 Q970,40 1000,130 L1040,80 Q1070,45 1100,120 L1200,90 L1200,200 Z"/>
+      <path fill="rgba(20,82,74,0.35)" d="M0,200 L0,150 Q50,90 100,150 Q150,100 200,155 Q260,95 320,150 Q380,110 440,160 Q500,100 560,155 Q620,115 680,160 Q740,105 800,150 Q860,120 920,160 Q980,110 1040,155 Q1100,125 1200,150 L1200,200 Z"/>
+    </svg>
+  </div>
+  <div class="sys-broken-card">
+    <div class="sys-illus" aria-hidden="true">
+      <!-- Whimsical nurse-bot lost in a mossy path -->
+      <svg viewBox="0 0 320 200" width="280" height="175">
+        <defs>
+          <linearGradient id="mossG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2f8a79"/>
+            <stop offset="100%" stop-color="#14524a"/>
+          </linearGradient>
+          <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8fd9c4"/>
+            <stop offset="100%" stop-color="#2f8a79"/>
+          </linearGradient>
+        </defs>
+        <!-- path stones -->
+        <ellipse cx="160" cy="175" rx="110" ry="12" fill="rgba(20,82,74,0.25)"/>
+        <ellipse cx="100" cy="168" rx="22" ry="7" fill="#1a4038"/>
+        <ellipse cx="140" cy="172" rx="18" ry="6" fill="#1f4a42"/>
+        <ellipse cx="175" cy="169" rx="20" ry="7" fill="#1a4038"/>
+        <ellipse cx="210" cy="173" rx="16" ry="5" fill="#1f4a42"/>
+        <!-- soft floating leaves -->
+        <g class="sys-leaf sys-leaf-1" fill="url(#leafG)" opacity="0.85">
+          <path d="M40,50 Q55,30 70,50 Q55,55 40,50Z"/>
+        </g>
+        <g class="sys-leaf sys-leaf-2" fill="url(#leafG)" opacity="0.7">
+          <path d="M250,40 Q268,22 285,42 Q268,48 250,40Z"/>
+        </g>
+        <g class="sys-leaf sys-leaf-3" fill="#8fd9c4" opacity="0.6">
+          <path d="M280,100 Q292,88 305,102 Q292,108 280,100Z"/>
+        </g>
+        <!-- 404 numbers as soft glass blocks -->
+        <g font-family="system-ui,sans-serif" font-weight="800" font-size="72" text-anchor="middle">
+          <text x="70" y="130" fill="url(#mossG)" opacity="0.95">4</text>
+          <text x="160" y="130" fill="url(#mossG)" opacity="0.95">0</text>
+          <text x="250" y="130" fill="url(#mossG)" opacity="0.95">4</text>
+        </g>
+        <!-- small nurse-bot -->
+        <g transform="translate(130,95)">
+          <rect x="18" y="28" width="34" height="38" rx="8" fill="#e8f2ee" stroke="#14524a" stroke-width="2"/>
+          <circle cx="35" cy="18" r="14" fill="#e8f2ee" stroke="#14524a" stroke-width="2"/>
+          <!-- green cross -->
+          <rect x="31" y="36" width="8" height="18" rx="2" fill="#2f8a79"/>
+          <rect x="26" y="41" width="18" height="8" rx="2" fill="#2f8a79"/>
+          <!-- eyes confused -->
+          <circle cx="30" cy="16" r="2.2" fill="#14524a"/>
+          <circle cx="40" cy="16" r="2.2" fill="#14524a"/>
+          <path d="M28,24 Q35,21 42,24" fill="none" stroke="#14524a" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- antenna -->
+          <line x1="35" y1="4" x2="35" y2="-4" stroke="#2f8a79" stroke-width="2"/>
+          <circle cx="35" cy="-6" r="3" fill="#8fd9c4"/>
+          <!-- arms shrug -->
+          <path d="M18,40 L5,32" stroke="#14524a" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M52,40 L65,32" stroke="#14524a" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <!-- tiny question marks -->
+        <text x="95" y="88" font-size="18" fill="#8fd9c4" opacity="0.8">?</text>
+        <text x="225" y="78" font-size="14" fill="#8fd9c4" opacity="0.65">?</text>
+      </svg>
+    </div>
+    <div class="sys-broken-code">404</div>
+    <h2 class="sys-broken-title">Path not found</h2>
+    <p class="sys-broken-msg" id="systemBrokenMsg">
+      This care system looks offline or broken right now.<br>
+      Please contact your <strong>Developer</strong> to fix the problem as soon as possible.
+    </p>
+    <p class="sys-broken-hint">If you believe this is a mistake, try again later or reach your system admin.</p>
+  </div>
+</div>
+
 <div id="loginOverlay">
   <div class="login-bg" aria-hidden="true">
     <div class="iso-base"></div>
@@ -16690,22 +16771,51 @@ async function toggleSystemLock(){
   }
 }
 
-async function enforceSystemLockOrPass(){
-  // Developer always passes
-  if(isDeveloper()) return true;
-  const locked = await fetchSystemLock();
-  if(!locked) return true;
-  try{ if(sb && sb.auth) await sb.auth.signOut(); }catch(e){}
+function showSystemBrokenScreen(){
+  const el = document.getElementById('systemBrokenOverlay');
+  if(el){
+    el.hidden = false;
+    el.classList.add('show');
+  }
+  // Hide normal login form while broken screen is up
   try{
-    loginOverlay && loginOverlay.classList.remove('hidden');
-    if(typeof loginErr !== 'undefined' && loginErr){
-      loginErr.style.display = 'block';
-      loginErr.style.color = '#fecaca';
-      loginErr.textContent = 'System is currently broken. Please contact your Developer to fix the problem as soon as possible.';
-      loginErr.classList.add('show');
+    if(loginOverlay){
+      loginOverlay.classList.add('hidden');
+      loginOverlay.style.display = 'none';
     }
   }catch(e){}
-  if(typeof softToast === 'function') softToast('System is broken — contact your Developer ASAP', 4000);
+}
+function hideSystemBrokenScreen(){
+  const el = document.getElementById('systemBrokenOverlay');
+  if(el){
+    el.classList.remove('show');
+    el.hidden = true;
+  }
+}
+async function enforceSystemLockOrPass(){
+  // Developer always passes
+  if(isDeveloper()){
+    try{ hideSystemBrokenScreen(); }catch(e){}
+    return true;
+  }
+  const locked = await fetchSystemLock();
+  if(!locked){
+    try{ hideSystemBrokenScreen(); }catch(e){}
+    return true;
+  }
+  try{ if(sb && sb.auth) await sb.auth.signOut(); }catch(e){}
+  // Creative 404 — only when developer has locked the system
+  try{ showSystemBrokenScreen(); }catch(e){
+    try{
+      loginOverlay && loginOverlay.classList.remove('hidden');
+      if(loginErr){
+        loginErr.style.display = 'block';
+        loginErr.style.color = '#fecaca';
+        loginErr.textContent = 'System is currently broken. Please contact your Developer to fix the problem as soon as possible.';
+        loginErr.classList.add('show');
+      }
+    }catch(e2){}
+  }
   return false;
 }
 
@@ -18314,6 +18424,125 @@ body.dark .team-group .table-wrap{
 }
 body.dark #systemLockBtn { color: #fca5a5 !important; }
 body.dark #systemLockBtn.danger-lock { color: #6ee7b7 !important; }
+
+/* ===== System broken / 404 lock screen (non-developer) ===== */
+.sys-broken-overlay{
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #0a1c18;
+  overflow: auto;
+}
+.sys-broken-overlay.show{
+  display: flex !important;
+}
+.sys-broken-bg{
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sys-mist{
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 100%, rgba(47,138,121,0.28), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 20% 20%, rgba(143,217,196,0.08), transparent 60%),
+    linear-gradient(180deg, #0d2822 0%, #0a1c18 50%, #061411 100%);
+}
+.sys-glow{
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.45;
+  animation: sysGlowPulse 6s ease-in-out infinite;
+}
+.sys-glow-a{
+  width: 280px; height: 280px;
+  background: #2f8a79;
+  top: -40px; left: -40px;
+}
+.sys-glow-b{
+  width: 320px; height: 320px;
+  background: #14524a;
+  bottom: -60px; right: -40px;
+  animation-delay: -3s;
+}
+@keyframes sysGlowPulse{
+  0%,100%{ opacity: 0.3; transform: scale(1); }
+  50%{ opacity: 0.55; transform: scale(1.08); }
+}
+.sys-trees{
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: 140px;
+  opacity: 0.9;
+}
+.sys-broken-card{
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  padding: 28px 28px 32px;
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(28,54,50,0.92), rgba(12,28,24,0.96));
+  border: 1px solid rgba(143,217,196,0.22);
+  box-shadow: 0 28px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+  color: #e8f2ee;
+  animation: sysCardIn 0.45s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes sysCardIn{
+  from{ opacity: 0; transform: translateY(16px) scale(0.97); }
+  to{ opacity: 1; transform: translateY(0) scale(1); }
+}
+.sys-illus{ margin: 0 auto 4px; line-height: 0; }
+.sys-leaf-1{ animation: sysLeafFloat 5s ease-in-out infinite; }
+.sys-leaf-2{ animation: sysLeafFloat 6s ease-in-out infinite 0.8s; }
+.sys-leaf-3{ animation: sysLeafFloat 4.5s ease-in-out infinite 1.4s; }
+@keyframes sysLeafFloat{
+  0%,100%{ transform: translateY(0) rotate(0deg); }
+  50%{ transform: translateY(-8px) rotate(6deg); }
+}
+.sys-broken-code{
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  color: #8fd9c4;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+.sys-broken-title{
+  margin: 8px 0 12px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f0faf6;
+}
+.sys-broken-msg{
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: rgba(232,242,238,0.88);
+}
+.sys-broken-msg strong{ color: #8fd9c4; font-weight: 700; }
+.sys-broken-hint{
+  margin: 0;
+  font-size: 12px;
+  color: rgba(191,232,218,0.55);
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: reduce){
+  .sys-glow, .sys-leaf-1, .sys-leaf-2, .sys-leaf-3, .sys-broken-card{ animation: none !important; }
+}
+
 </style>
 </head>
 <body>
