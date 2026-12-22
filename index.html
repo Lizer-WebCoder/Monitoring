@@ -9482,11 +9482,11 @@ header .hdr-glow-b{
   </div>
 </div>
 
-<div id="authTransitionOverlay" aria-live="polite" aria-busy="true" hidden>
-  <div class="logout-loading-card">
-    <div class="spin" aria-hidden="true"></div>
-    <div class="lbl" id="authTransitionLabel">Please wait…</div>
-    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="authTransitionOverlay" aria-live="polite" aria-busy="true" style="display:none;position:fixed;inset:0;z-index:2147483646;align-items:center;justify-content:center;background:rgba(6,22,20,0.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);">
+  <div class="logout-loading-card" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 40px;border-radius:18px;background:linear-gradient(165deg,#1c3632,#0f221f);border:1px solid rgba(191,232,218,0.25);color:#e8f2ee;box-shadow:0 24px 60px rgba(0,0,0,0.5);min-width:220px;">
+    <div class="spin" aria-hidden="true" style="width:32px;height:32px;border:3px solid rgba(191,232,218,0.25);border-top-color:#bfe8da;border-radius:50%;animation:dcSpin 0.7s linear infinite;"></div>
+    <div class="lbl" id="authTransitionLabel" style="font-size:15px;font-weight:700;letter-spacing:0.02em;">Please wait…</div>
+    <div class="dots" aria-hidden="true" style="display:flex;gap:7px;"><i style="width:7px;height:7px;border-radius:50%;background:#8fd9c4;display:block;animation:dcPulseDot 1s ease-in-out infinite;"></i><i style="width:7px;height:7px;border-radius:50%;background:#8fd9c4;display:block;animation:dcPulseDot 1s ease-in-out infinite;animation-delay:0.15s;"></i><i style="width:7px;height:7px;border-radius:50%;background:#8fd9c4;display:block;animation:dcPulseDot 1s ease-in-out infinite;animation-delay:0.3s;"></i></div>
   </div>
 </div>
 <div id="loginOverlay">
@@ -12123,7 +12123,7 @@ function renderAll(){
         </div>
       </div>
       ${collapsed ? '' : `
-      <div class="table-wrap">
+      <div class="table-wrap${(typeof window !== 'undefined' && window.__animateExpandTeam === team) ? ' team-expand-anim' : ''}">
         <table>
           <thead>
             <tr>
@@ -12494,24 +12494,22 @@ groupsContainer.addEventListener('click', e=>{
     const team = teamHead.dataset.team;
     const willExpand = !expandedTeams.has(team);
     if(expandedTeams.has(team)) expandedTeams.delete(team); else expandedTeams.add(team);
-    // Client-only expand animation flag (no network / no loops)
-    if(willExpand) window.__animateExpandTeam = team;
-    else window.__animateExpandTeam = null;
+    // Client-only: mark which team just expanded so render injects .team-expand-anim once
+    window.__animateExpandTeam = willExpand ? team : null;
     renderAll();
-    if(willExpand && window.__animateExpandTeam){
-      requestAnimationFrame(()=>{
-        try{
-          const head = document.querySelector('.team-head[data-team="'+CSS.escape(window.__animateExpandTeam)+'"]');
-          const wrap = head && head.parentElement && head.parentElement.querySelector('.table-wrap');
-          if(wrap){
-            wrap.classList.add('team-expand-anim');
-            const done = ()=>{ wrap.classList.remove('team-expand-anim'); wrap.removeEventListener('animationend', done); };
-            wrap.addEventListener('animationend', done);
-          }
-        }catch(e){}
-        window.__animateExpandTeam = null;
-      });
-    }
+    // Clear flag after paint so later re-renders do not replay the animation
+    requestAnimationFrame(()=>{
+      window.__animateExpandTeam = null;
+      try{
+        const anim = document.querySelector('.table-wrap.team-expand-anim');
+        if(anim){
+          const done = ()=>{ anim.classList.remove('team-expand-anim'); anim.removeEventListener('animationend', done); };
+          anim.addEventListener('animationend', done);
+          // Safety: remove class even if animationend does not fire
+          setTimeout(done, 500);
+        }
+      }catch(e){}
+    });
     return;
   }
   if(e.target.closest('[data-add-patient]')){
@@ -16285,15 +16283,16 @@ function showAuthTransition(label){
   const lab = document.getElementById('authTransitionLabel');
   if(lab) lab.textContent = label || 'Please wait…';
   if(el){
-    el.hidden = false;
+    el.style.display = 'flex';
     el.classList.add('show');
+    el.removeAttribute('hidden');
   }
 }
 function hideAuthTransition(){
   const el = document.getElementById('authTransitionOverlay');
   if(el){
+    el.style.display = 'none';
     el.classList.remove('show');
-    el.hidden = true;
   }
 }
 function setLoginBtnLoading(on, label){
@@ -16524,13 +16523,14 @@ async function doLogin(){
 document.getElementById('logoutBtn').addEventListener('click', async ()=>{
   if(window._logoutBusy) return;
   window._logoutBusy = true;
-  showAuthTransition('Signing out…');
+  try{ showAuthTransition('Signing out…'); }catch(e){}
+  // Yield one frame so the overlay paints before network work
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   try{
-    // Single signOut call only — no retries/polling (protects Supabase limits)
-    await sb.auth.signOut();
+    // Single signOut only — no retries / no polling
+    if(sb && sb.auth) await sb.auth.signOut();
   }catch(e){}
-  // Brief pause so the animation is visible, then full reload (clears in-memory state)
-  setTimeout(()=>{ location.reload(); }, 450);
+  setTimeout(()=>{ location.reload(); }, 600);
 });
 
 async function onSignedIn(session){
@@ -18083,14 +18083,30 @@ body.dark .team-group .table-wrap{
 .logout-loading-card .dots i:nth-child(2) { animation-delay: 0.15s; }
 .logout-loading-card .dots i:nth-child(3) { animation-delay: 0.3s; }
 
-/* Site expand — only when marked, plays once (no infinite loop, no network) */
+/* Site expand — plays once when class is present (no loops, no network) */
+@keyframes dcExpandIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scaleY(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
 .team-group .table-wrap.team-expand-anim {
-  animation: dcExpandIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-  overflow: hidden;
-  transform-origin: top center;
+  animation: dcExpandIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  transform-origin: top center !important;
+  will-change: opacity, transform;
 }
 .team-head .chev {
-  transition: transform 0.2s ease !important;
+  transition: transform 0.22s ease !important;
+}
+.team-group .team-head:not(.collapsed) .chev {
+  transform: none !important;
+}
+.team-group .team-head.collapsed .chev {
+  transform: rotate(-90deg) !important;
 }
 
 </style>
