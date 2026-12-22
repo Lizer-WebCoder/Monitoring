@@ -9482,6 +9482,13 @@ header .hdr-glow-b{
   </div>
 </div>
 
+<div id="authTransitionOverlay" aria-live="polite" aria-busy="true" hidden>
+  <div class="logout-loading-card">
+    <div class="spin" aria-hidden="true"></div>
+    <div class="lbl" id="authTransitionLabel">Please wait…</div>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</div>
 <div id="loginOverlay">
   <div class="login-bg" aria-hidden="true">
     <div class="iso-base"></div>
@@ -12485,8 +12492,26 @@ groupsContainer.addEventListener('click', e=>{
   if(teamHead && !e.target.closest('.team-tools') && !e.target.closest('[data-staff-popup]')
       && !e.target.closest('.team-checklist') && !e.target.closest('[data-team-check]')){
     const team = teamHead.dataset.team;
+    const willExpand = !expandedTeams.has(team);
     if(expandedTeams.has(team)) expandedTeams.delete(team); else expandedTeams.add(team);
+    // Client-only expand animation flag (no network / no loops)
+    if(willExpand) window.__animateExpandTeam = team;
+    else window.__animateExpandTeam = null;
     renderAll();
+    if(willExpand && window.__animateExpandTeam){
+      requestAnimationFrame(()=>{
+        try{
+          const head = document.querySelector('.team-head[data-team="'+CSS.escape(window.__animateExpandTeam)+'"]');
+          const wrap = head && head.parentElement && head.parentElement.querySelector('.table-wrap');
+          if(wrap){
+            wrap.classList.add('team-expand-anim');
+            const done = ()=>{ wrap.classList.remove('team-expand-anim'); wrap.removeEventListener('animationend', done); };
+            wrap.addEventListener('animationend', done);
+          }
+        }catch(e){}
+        window.__animateExpandTeam = null;
+      });
+    }
     return;
   }
   if(e.target.closest('[data-add-patient]')){
@@ -16253,9 +16278,46 @@ function withTimeout(promise, ms, label){
   });
 }
 
+
+/* Auth UI helpers — pure DOM, no extra Supabase calls */
+function showAuthTransition(label){
+  const el = document.getElementById('authTransitionOverlay');
+  const lab = document.getElementById('authTransitionLabel');
+  if(lab) lab.textContent = label || 'Please wait…';
+  if(el){
+    el.hidden = false;
+    el.classList.add('show');
+  }
+}
+function hideAuthTransition(){
+  const el = document.getElementById('authTransitionOverlay');
+  if(el){
+    el.classList.remove('show');
+    el.hidden = true;
+  }
+}
+function setLoginBtnLoading(on, label){
+  const btn = document.getElementById('loginBtn');
+  const overlay = document.getElementById('loginOverlay');
+  if(!btn) return;
+  if(on){
+    btn.classList.add('loading');
+    btn.disabled = true;
+    btn.dataset.prevLabel = btn.textContent || '';
+    btn.textContent = label || (typeof authMode !== 'undefined' && authMode === 'signup' ? 'Creating…' : 'Signing in…');
+    if(overlay) overlay.classList.add('auth-busy');
+  } else {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    btn.textContent = (typeof authMode !== 'undefined' && authMode === 'signup') ? 'Create account' : 'Sign in';
+    if(overlay) overlay.classList.remove('auth-busy');
+  }
+}
+
 async function doLogin(){
   if(window._loginBusy) return;
   window._loginBusy = true;
+  setLoginBtnLoading(true);
   const emailEl = document.getElementById('loginEmail');
   const passEl = document.getElementById('loginPassword');
   const email = (emailEl && emailEl.value || '').trim().toLowerCase();
@@ -16282,11 +16344,15 @@ async function doLogin(){
 
   if(!email || !password){
     showLoginError('Enter email and password.');
-    window._loginBusy = false; return;
+    window._loginBusy = false;
+    setLoginBtnLoading(false);
+    return;
   }
   if(authMode === 'signup' && password.length < 6){
     showLoginError('Password must be at least 6 characters.');
-    window._loginBusy = false; return;
+    window._loginBusy = false;
+    setLoginBtnLoading(false);
+    return;
   }
   if(!navigator.onLine){
     if(btn){ btn.disabled = true; btn.textContent = 'Unlocking…'; }
@@ -16320,7 +16386,8 @@ async function doLogin(){
       showLoginError("No offline unlock on this device yet. Connect once, sign in while approved — then the same password works offline here.");
     } finally {
       window._loginBusy = false;
-      if(btn){ btn.disabled = false; btn.textContent = authMode === 'signup' ? 'Create account' : 'Sign in'; }
+      setLoginBtnLoading(false);
+      if(btn){ btn.disabled = false; btn.classList.remove('loading'); btn.textContent = authMode === 'signup' ? 'Create account' : 'Sign in'; }
     }
     return;
   }
@@ -16332,8 +16399,10 @@ async function doLogin(){
   if(btn){ btn.disabled = true; btn.textContent = authMode === 'signup' ? 'Creating…' : 'Signing in…'; }
   const busyWatch = setTimeout(function(){
     window._loginBusy = false;
+    setLoginBtnLoading(false);
     if(btn && document.getElementById('loginOverlay') && !document.getElementById('loginOverlay').classList.contains('hidden')){
       btn.disabled = false;
+      btn.classList.remove('loading');
       btn.textContent = authMode === 'signup' ? 'Create account' : 'Sign in';
       if(loginErr && !loginErr.textContent){
         loginErr.textContent = 'Sign in is taking too long. Check internet, then try again.';
@@ -16397,8 +16466,10 @@ async function doLogin(){
   }finally{
     try{ clearTimeout(busyWatch); }catch(e){}
     window._loginBusy = false;
+    setLoginBtnLoading(false);
     if(btn){
       btn.disabled = false;
+      btn.classList.remove('loading');
       btn.textContent = authMode === 'signup' ? 'Create account' : 'Sign in';
     }
   }
@@ -16451,8 +16522,15 @@ async function doLogin(){
 })();
 
 document.getElementById('logoutBtn').addEventListener('click', async ()=>{
-  try{ await sb.auth.signOut(); }catch(e){}
-  location.reload();
+  if(window._logoutBusy) return;
+  window._logoutBusy = true;
+  showAuthTransition('Signing out…');
+  try{
+    // Single signOut call only — no retries/polling (protects Supabase limits)
+    await sb.auth.signOut();
+  }catch(e){}
+  // Brief pause so the animation is visible, then full reload (clears in-memory state)
+  setTimeout(()=>{ location.reload(); }, 450);
 });
 
 async function onSignedIn(session){
@@ -17885,6 +17963,134 @@ body.dark .team-group .table-wrap{
   }
   .team-status-wrap{ justify-content: flex-start !important; }
   .team-checklist{ flex-wrap: wrap !important; }
+}
+
+
+/* ========== Auth loading + site expand (client-only, no network loops) ========== */
+@keyframes dcSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes dcFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dcExpandIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 2400px;
+  }
+}
+@keyframes dcPulseDot {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.btn-loading-spin,
+#loginBtn.loading::before,
+.logout-loading-card .spin {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: dcSpin 0.7s linear infinite;
+  vertical-align: -2px;
+  margin-right: 8px;
+  flex: none;
+}
+#loginBtn.loading {
+  pointer-events: none !important;
+  opacity: 0.92 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+}
+#loginBtn.loading::before {
+  content: '' !important;
+}
+#loginOverlay.auth-busy .login-card,
+#loginOverlay.auth-busy .login-panel {
+  pointer-events: none;
+}
+#loginOverlay.auth-busy input,
+#loginOverlay.auth-busy button:not(#loginBtn) {
+  opacity: 0.55;
+}
+
+/* Full-screen logout/login transition veil — one-shot, removed on reload */
+#authTransitionOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 22, 20, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: dcFadeIn 0.2s ease;
+}
+#authTransitionOverlay.show {
+  display: flex !important;
+}
+.logout-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 36px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, #1c3632 0%, #122824 100%);
+  border: 1px solid rgba(191,232,218,0.2);
+  color: #e8f2ee;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  min-width: 200px;
+}
+.logout-loading-card .spin {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+  margin: 0;
+  border-color: rgba(191,232,218,0.25);
+  border-top-color: #bfe8da;
+}
+.logout-loading-card .lbl {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.logout-loading-card .dots {
+  display: flex;
+  gap: 6px;
+}
+.logout-loading-card .dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8fd9c4;
+  animation: dcPulseDot 1s ease-in-out infinite;
+  display: block;
+}
+.logout-loading-card .dots i:nth-child(2) { animation-delay: 0.15s; }
+.logout-loading-card .dots i:nth-child(3) { animation-delay: 0.3s; }
+
+/* Site expand — only when marked, plays once (no infinite loop, no network) */
+.team-group .table-wrap.team-expand-anim {
+  animation: dcExpandIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  overflow: hidden;
+  transform-origin: top center;
+}
+.team-head .chev {
+  transition: transform 0.2s ease !important;
 }
 
 </style>
