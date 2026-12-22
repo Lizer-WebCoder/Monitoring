@@ -9482,11 +9482,31 @@ header .hdr-glow-b{
   </div>
 </div>
 
-<div id="authTransitionOverlay" aria-live="polite" aria-busy="true" style="display:none;position:fixed;inset:0;z-index:2147483646;align-items:center;justify-content:center;background:rgba(6,22,20,0.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);">
+<div id="authTransitionOverlay" aria-live="polite" aria-busy="true" style="display:none;position:fixed;inset:0;z-index:2147483646;align-items:center;justify-content:center;background:rgba(6,22,20,0.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);">
+  <style>
+    @keyframes dcAuthSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes dcAuthPulse { 0%,100% { opacity:.35; transform:scale(.85); } 50% { opacity:1; transform:scale(1); } }
+    #authTransitionOverlay .dc-spin-svg {
+      width: 40px; height: 40px;
+      animation: dcAuthSpin 0.8s linear infinite;
+      transform-origin: 50% 50%;
+    }
+    #authTransitionOverlay .dc-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #8fd9c4;
+      animation: dcAuthPulse 1s ease-in-out infinite;
+    }
+    #authTransitionOverlay .dc-dot:nth-child(2) { animation-delay: .15s; }
+    #authTransitionOverlay .dc-dot:nth-child(3) { animation-delay: .3s; }
+  </style>
   <div class="logout-loading-card" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 40px;border-radius:18px;background:linear-gradient(165deg,#1c3632,#0f221f);border:1px solid rgba(191,232,218,0.25);color:#e8f2ee;box-shadow:0 24px 60px rgba(0,0,0,0.5);min-width:220px;">
-    <div class="spin" aria-hidden="true" style="width:32px;height:32px;border:3px solid rgba(191,232,218,0.25);border-top-color:#bfe8da;border-radius:50%;animation:dcSpin 0.7s linear infinite;"></div>
+    <svg class="dc-spin-svg" viewBox="0 0 50 50" aria-hidden="true">
+      <circle cx="25" cy="25" r="20" fill="none" stroke="rgba(191,232,218,0.2)" stroke-width="4"></circle>
+      <circle cx="25" cy="25" r="20" fill="none" stroke="#bfe8da" stroke-width="4" stroke-linecap="round" stroke-dasharray="80 120"></circle>
+    </svg>
     <div class="lbl" id="authTransitionLabel" style="font-size:15px;font-weight:700;letter-spacing:0.02em;">Please wait…</div>
-    <div class="dots" aria-hidden="true" style="display:flex;gap:7px;"><i style="width:7px;height:7px;border-radius:50%;background:#8fd9c4;display:block;animation:dcPulseDot 1s ease-in-out infinite;"></i><i style="width:7px;height:7px;border-radius:50%;background:#8fd9c4;display:block;animation:dcPulseDot 1s ease-in-out infinite;animation-delay:0.15s;"></i><i style="width:7px;height:7px;border-radius:50%;background:#8fd9c4;display:block;animation:dcPulseDot 1s ease-in-out infinite;animation-delay:0.3s;"></i></div>
+    <div style="display:flex;gap:7px;" aria-hidden="true">
+      <span class="dc-dot"></span><span class="dc-dot"></span><span class="dc-dot"></span>
+    </div>
   </div>
 </div>
 <div id="loginOverlay">
@@ -16279,6 +16299,12 @@ function withTimeout(promise, ms, label){
 
 /* Auth UI helpers — pure DOM, no extra Supabase calls */
 function showAuthTransition(label){
+  if(!document.getElementById('dc-auth-keyframes')){
+    const s = document.createElement('style');
+    s.id = 'dc-auth-keyframes';
+    s.textContent = '@keyframes dcAuthSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes dcAuthPulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}';
+    document.head.appendChild(s);
+  }
   const el = document.getElementById('authTransitionOverlay');
   const lab = document.getElementById('authTransitionLabel');
   if(lab) lab.textContent = label || 'Please wait…';
@@ -16286,6 +16312,7 @@ function showAuthTransition(label){
     el.style.display = 'flex';
     el.classList.add('show');
     el.removeAttribute('hidden');
+    void el.offsetWidth; // restart animations
   }
 }
 function hideAuthTransition(){
@@ -16302,9 +16329,16 @@ function setLoginBtnLoading(on, label){
   if(on){
     btn.classList.add('loading');
     btn.disabled = true;
-    btn.dataset.prevLabel = btn.textContent || '';
-    btn.textContent = label || (typeof authMode !== 'undefined' && authMode === 'signup' ? 'Creating…' : 'Signing in…');
+    const text = label || (typeof authMode !== 'undefined' && authMode === 'signup' ? 'Creating account…' : 'Signing in…');
+    btn.innerHTML = '<svg class="login-btn-spin" viewBox="0 0 50 50" width="16" height="16" aria-hidden="true" style="flex:none;animation:dcAuthSpin 0.75s linear infinite;margin-right:8px;vertical-align:-3px"><circle cx="25" cy="25" r="20" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="5"/><circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="80 120"/></svg>' + text;
     if(overlay) overlay.classList.add('auth-busy');
+    // Ensure keyframes exist even if main CSS was cached without them
+    if(!document.getElementById('dc-auth-keyframes')){
+      const s = document.createElement('style');
+      s.id = 'dc-auth-keyframes';
+      s.textContent = '@keyframes dcAuthSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes dcAuthPulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}';
+      document.head.appendChild(s);
+    }
   } else {
     btn.classList.remove('loading');
     btn.disabled = false;
@@ -16451,7 +16485,9 @@ async function doLogin(){
       showLoginError('Sign in returned no session. Clear site data for this page, then try again.');
       return;
     }
+    showAuthTransition('Loading app…');
     await withTimeout(onSignedIn(data.session), 30000, 'Starting app');
+    hideAuthTransition();
     try{
       if(currentUser && currentUser.approved) await storeOfflineUnlock(email, password, currentUser);
     }catch(e2){}
@@ -18109,6 +18145,17 @@ body.dark .team-group .table-wrap{
   transform: rotate(-90deg) !important;
 }
 
+
+#loginBtn.loading {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  pointer-events: none !important;
+}
+#loginBtn .login-btn-spin {
+  animation: dcAuthSpin 0.75s linear infinite !important;
+}
 </style>
 </head>
 <body>
