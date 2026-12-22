@@ -12107,10 +12107,12 @@ function renderAll(){
         </div>
         <div class="team-head-bottom" onclick="event.stopPropagation()">
           <div class="team-local-search">
-            <input type="search" class="team-search-input" data-team-search="${escapeAttr(team)}" placeholder="Search this site — name, PhilHealth ID, notes…" value="${escapeAttr(teamSearchQueries[team] || '')}" autocomplete="off" aria-label="Search patients in ${escapeAttr(team)}">
+            <input type="search" class="team-search-input" data-team-search="${escapeAttr(team)}" placeholder="Search this site…" value="${escapeAttr(teamSearchQueries[team] || '')}" autocomplete="off" aria-label="Search patients in ${escapeAttr(team)}">
           </div>
-          <div class="handoff-box"><input type="text" data-handoff="${escapeAttr(team)}" placeholder="Handoff note for next shift…" value="${escapeAttr(getHandoff(team))}"></div>
-          ${typeof teamChecklistHtml === 'function' ? teamChecklistHtml(team) : ''}
+          <div class="handoff-box"><input type="text" data-handoff="${escapeAttr(team)}" placeholder="Handoff note…" value="${escapeAttr(getHandoff(team))}"></div>
+          <div class="team-status-wrap">
+            ${typeof teamChecklistHtml === 'function' ? teamChecklistHtml(team) : ''}
+          </div>
         </div>
       </div>
       ${collapsed ? '' : `
@@ -17577,6 +17579,313 @@ document.getElementById('pdfReportBtn')?.addEventListener('click', ()=>{
   width: 100% !important;
 }
 .team-title-block{ flex: 1 !important; min-width: 0 !important; }
+
+
+/* ========== Site / mobile cards — clean layout v2 ========== */
+.team-group{
+  max-width: 1600px !important;
+  margin: 0 auto 14px !important;
+  padding: 0 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.team-group > .team-head,
+.team-group .team-head{
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--card, #fff) !important;
+  border: 1px solid var(--line, #d5e0db) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(15, 40, 35, 0.04) !important;
+  border-bottom: 1px solid var(--line, #d5e0db) !important;
+  cursor: default !important;
+  overflow: hidden !important;
+}
+body.dark .team-group .team-head{
+  background: var(--card, #152824) !important;
+  border-color: rgba(143, 217, 196, 0.14) !important;
+  box-shadow: none !important;
+}
+
+/* Top row: identity + actions */
+.team-head-top{
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  min-height: 48px !important;
+}
+.team-head-top:hover{
+  background: rgba(20, 82, 74, 0.04) !important;
+}
+body.dark .team-head-top:hover{
+  background: rgba(143, 217, 196, 0.05) !important;
+}
+
+.team-head .chev{
+  flex: none !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  color: var(--muted) !important;
+  background: transparent !important;
+  border: none !important;
+  transition: transform .15s ease !important;
+}
+.team-head.collapsed .chev{ transform: rotate(-90deg) !important; }
+
+.team-merge-check{
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+.team-merge-check input{ margin: 0 !important; }
+
+.team-title-block{
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 8px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.team-title-block h2{
+  margin: 0 !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: min(420px, 42vw) !important;
+  color: var(--ink) !important;
+}
+.team-title-block .type-badge{
+  flex: none !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: .06em !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  margin-left: 0 !important;
+}
+.team-title-block .executed-badge,
+.team-title-block .count,
+.team-title-block .staff-toggle{
+  flex: none !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--table-head, #f0f5f3) !important;
+  color: var(--muted) !important;
+  white-space: nowrap !important;
+}
+body.dark .team-title-block .executed-badge,
+body.dark .team-title-block .count,
+body.dark .team-title-block .staff-toggle{
+  background: rgba(255,255,255,0.06) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+  color: rgba(220,235,228,0.75) !important;
+}
+.team-title-block .count{
+  color: var(--teal-deep, #14524a) !important;
+  background: rgba(20, 82, 74, 0.08) !important;
+  border-color: rgba(20, 82, 74, 0.12) !important;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+}
+body.dark .team-title-block .count{
+  color: #bfe8da !important;
+  background: rgba(47, 138, 121, 0.18) !important;
+  border-color: rgba(143, 217, 196, 0.2) !important;
+}
+
+.team-head-top .team-tools{
+  margin-left: auto !important;
+  flex: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+}
+.team-head-top .team-tools .tt-btn{
+  white-space: nowrap !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+}
+.team-head-top .team-tools .tt-primary{
+  background: var(--teal, #14524a) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+.site-more-btn{
+  min-width: 0 !important;
+  padding: 6px 10px !important;
+}
+
+/* Bottom row: search | handoff | status — one clean toolbar */
+.team-head-bottom{
+  display: grid !important;
+  grid-template-columns: minmax(140px, 1fr) minmax(140px, 1.2fr) auto !important;
+  align-items: center !important;
+  gap: 8px 10px !important;
+  padding: 8px 12px 10px !important;
+  margin: 0 !important;
+  border-top: 1px solid var(--line, #e2ebe7) !important;
+  background: var(--table-head, #f7faf9) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+body.dark .team-head-bottom{
+  background: rgba(0,0,0,0.18) !important;
+  border-top-color: rgba(143, 217, 196, 0.1) !important;
+}
+
+.team-local-search,
+.handoff-box{
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  flex: none !important;
+}
+.team-search-input,
+.handoff-box input{
+  width: 100% !important;
+  box-sizing: border-box !important;
+  font-size: 12.5px !important;
+  padding: 7px 11px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--line, #d5e0db) !important;
+  background: var(--card, #fff) !important;
+  color: var(--ink) !important;
+  height: 34px !important;
+}
+body.dark .team-search-input,
+body.dark .handoff-box input{
+  background: rgba(255,255,255,0.04) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+  color: #e8f2ee !important;
+}
+.team-search-input:focus,
+.handoff-box input:focus{
+  outline: none !important;
+  border-color: var(--teal, #2f8a79) !important;
+  box-shadow: 0 0 0 3px rgba(47, 138, 121, 0.15) !important;
+}
+.team-search-input::placeholder,
+.handoff-box input::placeholder{
+  color: var(--muted) !important;
+  opacity: 0.85 !important;
+}
+
+.team-status-wrap{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex: none !important;
+  min-width: 0 !important;
+}
+.team-checklist,
+.team-status-wrap .team-checklist{
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  width: auto !important;
+}
+.team-checklist label{
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--card, #fff) !important;
+  color: var(--muted) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+  height: 34px !important;
+  box-sizing: border-box !important;
+}
+body.dark .team-checklist label{
+  background: rgba(255,255,255,0.04) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+.team-checklist label:has(input:checked){
+  background: rgba(20, 82, 74, 0.12) !important;
+  border-color: rgba(20, 82, 74, 0.35) !important;
+  color: var(--teal-deep, #14524a) !important;
+}
+body.dark .team-checklist label:has(input:checked){
+  background: rgba(47, 138, 121, 0.22) !important;
+  border-color: rgba(143, 217, 196, 0.4) !important;
+  color: #bfe8da !important;
+}
+.team-checklist input{
+  margin: 0 !important;
+  width: 13px !important;
+  height: 13px !important;
+  accent-color: var(--teal, #14524a) !important;
+}
+
+/* Table sits under the card header without double frames */
+.team-group .table-wrap{
+  border: 1px solid var(--line, #d5e0db) !important;
+  border-top: none !important;
+  border-radius: 0 0 12px 12px !important;
+  margin: -1px 0 0 !important;
+  overflow: auto !important;
+  background: var(--card) !important;
+}
+body.dark .team-group .table-wrap{
+  border-color: rgba(143, 217, 196, 0.14) !important;
+}
+/* When expanded, connect head bottom radius to table */
+.team-group .team-head:not(.collapsed){
+  border-radius: 12px 12px 0 0 !important;
+  border-bottom-color: transparent !important;
+}
+
+@media (max-width: 900px){
+  .team-head-top{
+    flex-wrap: wrap !important;
+  }
+  .team-title-block h2{ max-width: 70vw !important; }
+  .team-head-top .team-tools{
+    width: 100% !important;
+    margin-left: 32px !important;
+    justify-content: flex-start !important;
+  }
+  .team-head-bottom{
+    grid-template-columns: 1fr !important;
+  }
+  .team-status-wrap{ justify-content: flex-start !important; }
+  .team-checklist{ flex-wrap: wrap !important; }
+}
 
 </style>
 </head>
