@@ -9442,6 +9442,98 @@ header .hdr-glow-b{
 }
 </style>
 
+<style id="dr-care-system-down">
+#systemDownOverlay{
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 30%, #7f1d1d 0%, #1c1917 55%, #0c0a09 100%);
+}
+#systemDownOverlay[data-open="1"]{
+  display: flex !important;
+}
+.sysdown-card{
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  background: rgba(28, 25, 23, 0.92);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 20px;
+  padding: 32px 28px 28px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04);
+  color: #fef2f2;
+}
+.sysdown-icon{
+  font-size: 42px;
+  line-height: 1;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 12px rgba(248,113,113,0.6));
+}
+.sysdown-card h2{
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fecaca;
+  line-height: 1.35;
+}
+.sysdown-card > p{
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fef2f2;
+  line-height: 1.45;
+}
+.sysdown-sub{
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #fca5a5 !important;
+  opacity: 0.9;
+  margin-bottom: 22px !important;
+}
+#sysDownSignOutBtn{
+  background: #dc2626 !important;
+  border-color: #b91c1c !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+  padding: 10px 20px !important;
+}
+#sysDownSignOutBtn:hover{
+  background: #b91c1c !important;
+}
+.nav-more-item.nav-more-danger,
+#systemDownBtn{
+  color: #b91c1c !important;
+  font-weight: 700 !important;
+}
+.nav-more-item.nav-more-danger:hover,
+#systemDownBtn:hover{
+  background: rgba(220, 38, 38, 0.1) !important;
+}
+#systemDownBtn[data-down="1"]{
+  color: #15803d !important;
+}
+body.dark #systemDownBtn[data-down="1"]{
+  color: #4ade80 !important;
+}
+.login-err.sysdown-msg{
+  display: block !important;
+  background: rgba(127, 29, 29, 0.35) !important;
+  border: 1px solid rgba(248, 113, 113, 0.5) !important;
+  color: #fecaca !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  margin-top: 12px !important;
+}
+</style>
+
 <style id="dr-care-unified-chrome">
 /* Unified control language — aligned to the solid teal primary (+ Add site / walk-in day) */
 :root{
@@ -9762,6 +9854,17 @@ body.dark .toolbar .btn:not(.btn-primary){
   </div>
 </div>
 
+<!-- System DOWN lock screen (non-developers blocked) -->
+<div id="systemDownOverlay" hidden>
+  <div class="sysdown-card">
+    <div class="sysdown-icon" aria-hidden="true">⚠</div>
+    <h2>SYSTEM IS CURRENTLY BROKEN</h2>
+    <p>CONTACT YOUR DEVELOPER TO FIX THE PROBLEM ASAP!</p>
+    <p class="sysdown-sub">Access is locked for all staff until a developer restores the system.</p>
+    <button type="button" id="sysDownSignOutBtn" class="btn">Sign out</button>
+  </div>
+</div>
+
 <header>
   <div class="header-bg" aria-hidden="true">
     <div class="hdr-iso"></div>
@@ -9827,6 +9930,7 @@ body.dark .toolbar .btn:not(.btn-primary){
           <button type="button" class="nav-more-item" id="manageEncodersBtn" title="Manage user names" style="display:none;" role="menuitem">Users</button>
           <button type="button" class="nav-more-item" id="adminBtn" style="display:none;" role="menuitem"></button>
           <button type="button" class="nav-more-item" id="recycleBtn" title="Recycle bin — recently deleted" role="menuitem"></button>
+          <button type="button" class="nav-more-item nav-more-danger" id="systemDownBtn" title="Take the system offline for everyone except developers" style="display:none;" role="menuitem">⚠ System DOWN</button>
         </div>
       </div>
     </div>
@@ -11019,8 +11123,103 @@ function prunePatientsMemory(maxKeep){
 
 
 function isAdmin(){ return currentUser && (currentUser.role === 'admin' || currentUser.role === 'developer'); }
+function isDeveloper(){ return currentUser && currentUser.role === 'developer'; }
 function canEdit(){ return currentUser && (currentUser.role === 'admin' || currentUser.role === 'encoder' || currentUser.role === 'developer'); }
 function isViewer(){ return currentUser && currentUser.role === 'viewer'; }
+
+/* ---- System DOWN (developer kill-switch) ---- */
+const SYSTEM_DOWN_KEY = 'drcare_system_down_v1';
+const SYSTEM_DOWN_MSG = 'SYSTEM IS CURRENTLY BROKEN, CONTACT YOUR DEVELOPER TO FIX THE PROBLEM ASAP!';
+let systemDownFlag = false;
+try{ systemDownFlag = localStorage.getItem(SYSTEM_DOWN_KEY) === '1'; }catch(e){ systemDownFlag = false; }
+
+function isSystemDown(){ return !!systemDownFlag; }
+function cacheSystemDown(on){
+  systemDownFlag = !!on;
+  try{ localStorage.setItem(SYSTEM_DOWN_KEY, on ? '1' : '0'); }catch(e){}
+}
+async function pushSystemDown(on){
+  cacheSystemDown(on);
+  if(!navigator.onLine) return;
+  try{
+    await sb.from('settings').upsert({ key: 'systemDown', value: on ? '1' : '0' });
+  }catch(e){ console.warn('pushSystemDown', e); }
+}
+async function pullSystemDown(){
+  // Always respect local cache first for instant lock
+  try{ systemDownFlag = localStorage.getItem(SYSTEM_DOWN_KEY) === '1'; }catch(e){}
+  if(!navigator.onLine) return isSystemDown();
+  try{
+    const { data } = await sb.from('settings').select('value').eq('key','systemDown').maybeSingle();
+    if(data && data.value != null){
+      cacheSystemDown(String(data.value) === '1' || data.value === true || data.value === 'true');
+    }
+  }catch(e){ /* keep cached */ }
+  return isSystemDown();
+}
+function showSystemDownOverlay(show){
+  const el = document.getElementById('systemDownOverlay');
+  if(!el) return;
+  if(show) el.setAttribute('data-open', '1');
+  else el.removeAttribute('data-open');
+  el.hidden = !show;
+}
+function showLoginSystemDownMessage(){
+  const loginErr = document.getElementById('loginErr');
+  if(!loginErr) return;
+  loginErr.style.display = 'block';
+  loginErr.classList.add('show', 'sysdown-msg');
+  loginErr.textContent = SYSTEM_DOWN_MSG;
+}
+/** Returns true if access is blocked (caller should stop entering the app). */
+async function enforceSystemDownGate(){
+  await pullSystemDown();
+  if(!isSystemDown()){
+    showSystemDownOverlay(false);
+    return false;
+  }
+  // Only developers may use the app while system is DOWN
+  if(isDeveloper()){
+    showSystemDownOverlay(false);
+    return false;
+  }
+  // Block everyone else
+  try{ if(navigator.onLine && typeof sb !== 'undefined') await sb.auth.signOut(); }catch(e){}
+  const loginOverlay = document.getElementById('loginOverlay');
+  if(loginOverlay) loginOverlay.classList.remove('hidden');
+  showSystemDownOverlay(true);
+  showLoginSystemDownMessage();
+  return true;
+}
+function updateSystemDownBtn(){
+  const btn = document.getElementById('systemDownBtn');
+  if(!btn) return;
+  const show = typeof isDeveloper === 'function' && isDeveloper();
+  btn.style.display = show ? '' : 'none';
+  if(!show) return;
+  const down = isSystemDown();
+  btn.setAttribute('data-down', down ? '1' : '0');
+  btn.textContent = down ? '✓ Restore system' : '⚠ System DOWN';
+  btn.title = down
+    ? 'System is DOWN — click to restore access for all staff'
+    : 'Take the system offline for everyone except developers';
+}
+async function toggleSystemDown(){
+  if(!isDeveloper()){
+    if(typeof softToast === 'function') softToast('Only developers can control system status');
+    return;
+  }
+  const next = !isSystemDown();
+  const ok = next
+    ? confirm('Take the system DOWN?\n\nAll staff except developers will be locked out and see:\n"' + SYSTEM_DOWN_MSG + '"')
+    : confirm('Restore the system?\n\nStaff will be able to sign in again.');
+  if(!ok) return;
+  await pushSystemDown(next);
+  updateSystemDownBtn();
+  if(typeof softToast === 'function') softToast(next ? 'System is now DOWN' : 'System restored');
+  // If somehow a non-dev is present, gate them
+  if(next && !isDeveloper()) await enforceSystemDownGate();
+}
 
 function roleDisplayLabel(role){
   const r = String(role || 'encoder').toLowerCase();
@@ -11147,7 +11346,12 @@ async function tryOfflinePasswordLogin(email, password){
   }
 }
 async function enterOfflineApp(){
+  if(await enforceSystemDownGate()){
+    if(typeof softToast === 'function') softToast('System is DOWN');
+    return;
+  }
   loginOverlay.classList.add('hidden');
+  showSystemDownOverlay(false);
   renderWhoAmI(' · offline');
   const adminBtn = document.getElementById('adminBtn');
   if(adminBtn){
@@ -11158,6 +11362,7 @@ async function enterOfflineApp(){
   if(actBtn){
     actBtn.style.display = isAdmin() ? '' : 'none';
   }
+  updateSystemDownBtn();
   if(typeof updateActivityButtonVisibility === 'function') updateActivityButtonVisibility();
   if(typeof updatePulseBadge === 'function') updatePulseBadge();
   applyRoleUI();
@@ -16738,9 +16943,23 @@ document.getElementById('logoutBtn').addEventListener('click', async ()=>{
   try{ await sb.auth.signOut(); }catch(e){}
   location.reload();
 });
+document.getElementById('systemDownBtn')?.addEventListener('click', ()=>{
+  document.getElementById('navMoreMenu')?.setAttribute('hidden', '');
+  toggleSystemDown();
+});
+document.getElementById('sysDownSignOutBtn')?.addEventListener('click', async ()=>{
+  try{ if(typeof sb !== 'undefined') await sb.auth.signOut(); }catch(e){}
+  location.reload();
+});
 
 async function onSignedIn(session){
   await loadCurrentProfile(session);
+
+  // System DOWN: only developers may enter
+  if(await enforceSystemDownGate()){
+    if(typeof softToast === 'function') softToast('System is DOWN');
+    return;
+  }
 
   // Block unapproved users (admin / developer always pass)
   if(!currentUser.approved && currentUser.role !== 'admin' && currentUser.role !== 'developer'){
@@ -16783,6 +17002,7 @@ async function onSignedIn(session){
   }catch(e){}
 
   loginOverlay.classList.add('hidden');
+  showSystemDownOverlay(false);
   renderWhoAmI();
   const adminBtn = document.getElementById('adminBtn');
   if(adminBtn){
@@ -16794,6 +17014,7 @@ async function onSignedIn(session){
     actBtn.style.display = isAdmin() ? '' : 'none';
     if(!actBtn.innerHTML.trim()) actBtn.innerHTML = `${icon('activity')} Activity`;
   }
+  updateSystemDownBtn();
   if(typeof updateActivityButtonVisibility === 'function') updateActivityButtonVisibility();
   if(typeof updatePulseBadge === 'function') updatePulseBadge();
   applyRoleUI();
@@ -16851,7 +17072,14 @@ async function initApp(){
 
   setInterval(()=>{ flushPending().then(pullRemote); pullTeamStaff().then(renderAll); }, 20000);
   setInterval(()=>{ if(autoFlagMissedClaims()) renderAll(); }, 60000);
-  window.addEventListener('online', ()=>{ updateOfflineBanner(); flushPending().then(pullRemote); });
+  // System DOWN: re-check so staff get locked out if a developer flips the switch
+  setInterval(()=>{
+    pullSystemDown().then(()=>{
+      updateSystemDownBtn();
+      if(isSystemDown() && !isDeveloper()) enforceSystemDownGate();
+    });
+  }, 15000);
+  window.addEventListener('online', ()=>{ updateOfflineBanner(); flushPending().then(pullRemote); pullSystemDown(); });
   window.addEventListener('offline', ()=>{ updateOfflineBanner(); setSyncStatus('Offline — saved on this device', 'err'); });
 }
 
